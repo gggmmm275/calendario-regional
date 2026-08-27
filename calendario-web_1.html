@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendario regional · Emprendimiento Occidente</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#212A6D; --aqua:#0E9FB5; --verde:#0A9166; --lima:#8FA300;
+    --coral:#D2603C; --rojo:#C0392B; --ambar:#B8860B;
+    --ink:#1A1A1A; --muted:#7A8195; --line:#E2E7EF; --paper:#F7F9FC; --white:#fff;
+    --gdl:#2a78d6; --qro:#1baf7a; --pue:#eb6834; --ent:#4a3aa7; --reg:#898781; --ind:#b07aa1;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Poppins,system-ui,sans-serif;color:var(--ink);background:var(--paper);font-size:14px;line-height:1.5}
+  .wrap{max-width:1400px;margin:0 auto;padding:28px 24px 60px}
+  header{margin-bottom:24px}
+  .kick{font-size:11px;font-weight:600;color:var(--aqua);letter-spacing:1.5px}
+  h1{font-size:30px;font-weight:600;color:var(--navy);margin:2px 0 4px}
+  .sub{font-size:13px;color:var(--muted)}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:22px 0 16px;border-bottom:1px solid var(--line)}
+  .tab{padding:9px 16px;font-size:13px;font-weight:500;color:var(--muted);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;font-family:inherit}
+  .tab:hover{color:var(--navy)}
+  .tab.on{color:var(--navy);border-bottom-color:var(--aqua)}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+  select,input[type=search]{font-family:inherit;font-size:13px;padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:var(--white);color:var(--ink)}
+  input[type=search]{min-width:200px}
+  .chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+  .dot{width:9px;height:9px;border-radius:2px;flex:none}
+  .leg{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+  .grid{display:grid;gap:10px}
+  .card{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:14px}
+  .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:22px}
+  .metric{background:var(--white);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .metric .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+  .metric .val{font-size:30px;font-weight:600;color:var(--navy);line-height:1.2;margin-top:4px}
+  .metric.alert .val{color:var(--rojo)}
+  .metric.ok .val{color:var(--verde)}
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .cal .dw{font-size:11px;color:var(--muted);text-align:center;padding-bottom:6px}
+  .day{min-height:92px;border-radius:7px;padding:5px;background:var(--white);border:1px solid var(--line)}
+  .day.we{background:transparent;border-color:transparent}
+  .day .n{font-size:11px;color:var(--muted);margin-bottom:4px}
+  .ev{border-radius:4px;padding:3px 5px;font-size:10.5px;line-height:1.3;margin-bottom:3px;color:#fff;overflow:hidden;cursor:default}
+  .ev.tent{background:transparent!important;border:1px dashed;color:var(--ink)!important}
+  .kb{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:start}
+  .kb h3{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:10px}
+  .kbi{border-radius:6px;padding:7px 9px;font-size:12px;line-height:1.35;margin-bottom:6px;border-left:3px solid}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;background:var(--white)}
+  th{text-align:left;font-weight:600;font-size:11px;color:#fff;background:var(--navy);padding:9px 10px;position:sticky;top:0}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  tr:hover td{background:var(--paper)}
+  .pill{display:inline-block;font-size:10.5px;padding:2px 7px;border-radius:20px;white-space:nowrap}
+  .gantt-row{display:grid;grid-template-columns:230px 1fr;gap:12px;align-items:center;margin-bottom:6px}
+  .gantt-lab{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .gantt-track{position:relative;height:22px;background:var(--white);border:1px solid var(--line);border-radius:5px}
+  .gantt-bar{position:absolute;top:3px;bottom:3px;border-radius:3px;opacity:.9}
+  .gantt-head{display:grid;grid-template-columns:230px 1fr;gap:12px;margin-bottom:8px}
+  .gantt-months{display:grid;grid-template-columns:repeat(11,1fr);font-size:11px;color:var(--muted);text-align:center}
+  .empty{padding:40px;text-align:center;color:var(--muted);font-size:13px}
+  .warn{background:#FDF3E7;border:1px solid #F0D6B0;border-radius:8px;padding:12px 14px;font-size:12.5px;color:#7A5B22;margin-bottom:18px}
+  @media(max-width:800px){.gantt-row,.gantt-head{grid-template-columns:130px 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kick">REGIÓN OCCIDENTE · EMPRENDIMIENTO</div>
+  <h1>Calendario regional</h1>
+  <div class="sub" id="meta">Cargando…</div>
+</header>
+
+<div class="warn" id="cfg" style="display:none">
+  Falta configurar la liga del Google Sheet. Editar la constante <code>CSV_URL</code> al inicio del script con la liga de publicación en formato CSV.
+</div>
+
+<div class="tabs" id="tabs"></div>
+
+<div class="bar">
+  <select id="fCampus"><option value="">Todos los campus</option></select>
+  <select id="fNat"><option value="">Toda naturaleza</option></select>
+  <select id="fEst"><option value="">Todo estatus</option></select>
+  <select id="fTipo"><option value="">Todo tipo</option></select>
+  <input type="search" id="fTxt" placeholder="Buscar…">
+  <button class="tab" id="reset" style="border:1px solid var(--line);border-radius:7px">Limpiar</button>
+</div>
+
+<div class="leg" id="leg"></div>
+<div id="panel"></div>
+
+</div>
+
+<script>
+const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRooQbvO_SAvFmq7KUppIP768Jw2zRDobNivIWiKL8JsQpwwGoAP69Lyury_IE4Rv-p0M2G-aLS669m/pub?gid=1095776867&single=true&output=csv";
+
+const COLOR = {
+  "Guadalajara":"var(--gdl)","Querétaro":"var(--qro)","Puebla":"var(--pue)",
+  "Campus de entrada":"var(--ent)","Regional":"var(--reg)","Indistinto":"var(--ind)"
+};
+const HEX = {
+  "Guadalajara":"#2a78d6","Querétaro":"#1baf7a","Puebla":"#eb6834",
+  "Campus de entrada":"#4a3aa7","Regional":"#898781","Indistinto":"#b07aa1"
+};
+const MESES = ["Ago","Sep","Oct","Nov","Dic","Ene","Feb","Mar","Abr","May","Jun"];
+const MESNUM = {ago:8,sep:9,oct:10,nov:11,dic:12,ene:1,feb:2,mar:3,abr:4,may:5,jun:6,jul:7};
+const DIAS_MES = {8:31,9:30,10:31,11:30,12:31,1:31,2:28,3:31,4:30,5:31,6:30,7:31};
+const PRIMER_DIA = {8:6,9:2,10:4,11:7,12:2,1:5,2:1,3:1,4:4,5:6,6:2};
+
+let DATA = [], filtros = {campus:"",nat:"",est:"",tipo:"",txt:""}, vista = "dashboard";
+
+function parseCSV(txt){
+  const filas=[]; let f=[],c="",q=false;
+  for(let i=0;i<txt.length;i++){
+    const ch=txt[i];
+    if(q){ if(ch=='"'&&txt[i+1]=='"'){c+='"';i++;} else if(ch=='"'){q=false;} else c+=ch; }
+    else { if(ch=='"')q=true; else if(ch==','){f.push(c);c="";} else if(ch=='\n'){f.push(c);filas.push(f);f=[];c="";} else if(ch!='\r')c+=ch; }
+  }
+  if(c||f.length){f.push(c);filas.push(f);}
+  return filas;
+}
+
+function normFecha(s){
+  if(!s) return null;
+  const t=String(s).trim().toLowerCase();
+  let m=t.match(/^(\d{1,2})\s+(\w{3})/);
+  if(m){ const mes=MESNUM[m[2].slice(0,3)]; if(mes) return {mes:mes,dia:parseInt(m[1])}; }
+  m=t.match(/^(\w{3})/);
+  if(m){ const mes=MESNUM[m[1]]; if(mes) return {mes:mes,dia:null}; }
+  return null;
+}
+function idxMes(mes){ const o=[8,9,10,11,12,1,2,3,4,5,6]; return o.indexOf(mes); }
+
+function cargar(){
+  if(CSV_URL.indexOf("PEGAR")===0){
+    document.getElementById("cfg").style.display="block";
+    document.getElementById("meta").textContent="Sin conexión al Sheet";
+    return;
+  }
+  fetch(CSV_URL).then(r=>r.text()).then(txt=>{
+    const filas=parseCSV(txt);
+    let h=-1;
+    for(let i=0;i<Math.min(filas.length,12);i++){ if(filas[i].some(x=>x.trim()==="Naturaleza")){h=i;break;} }
+    if(h<0){document.getElementById("meta").textContent="No se encontró la fila de encabezados";return;}
+    const cols=filas[h].map(x=>x.trim());
+    const ix=n=>cols.indexOf(n);
+    DATA=filas.slice(h+1).filter(f=>f[ix("Iniciativa o evento")] && f[ix("Iniciativa o evento")].trim())
+      .map(f=>({
+        nat:(f[ix("Naturaleza")]||"").trim(), campus:(f[ix("Campus")]||"").trim(),
+        nombre:(f[ix("Iniciativa o evento")]||"").trim(), seccion:(f[ix("Sección del plan")]||"").trim(),
+        temp:(f[ix("Temporalidad")]||"").trim(), ini:(f[ix("Fecha inicio")]||"").trim(),
+        fin:(f[ix("Fecha fin")]||"").trim(), dec:(f[ix("Fecha de decisión")]||"").trim(),
+        est:(f[ix("Estatus")]||"").trim(), tipo:(f[ix("Tipo")]||"").trim(),
+        alc:(f[ix("Alcance")]||"").trim(), dueno:(f[ix("Dueño del producto")]||"").trim(),
+        nivel:(f[ix("Nivel")]||"").trim(), pub:(f[ix("Público")]||"").trim(),
+        meta:(f[ix("Meta")]||"").trim(), resp:(f[ix("Responsable")]||"").trim()
+      }));
+    DATA.forEach(d=>{ d.fi=normFecha(d.ini); d.ff=normFecha(d.fin)||d.fi; });
+    initFiltros(); render();
+    document.getElementById("meta").textContent=DATA.length+" registros · actualizado "+new Date().toLocaleString("es-MX",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+  }).catch(()=>{ document.getElementById("meta").textContent="No se pudo leer el Sheet. Revisar que esté publicado como CSV."; });
+}
+
+function unicos(k){ return [...new Set(DATA.map(d=>d[k]).filter(Boolean))].sort(); }
+function initFiltros(){
+  const map={fCampus:"campus",fNat:"nat",fEst:"est",fTipo:"tipo"};
+  Object.keys(map).forEach(id=>{
+    const s=document.getElementById(id);
+    unicos(map[id]).forEach(v=>{ const o=document.createElement("option"); o.value=v; o.textContent=v; s.appendChild(o); });
+  });
+  document.getElementById("leg").innerHTML=Object.keys(HEX).map(k=>
+    '<span class="chip"><span class="dot" style="background:'+HEX[k]+'"></span>'+k+'</span>').join('')+
+    '<span class="chip"><span class="dot" style="border:1px dashed var(--muted)"></span>Tentativo</span>';
+}
+
+function filtrar(){
+  return DATA.filter(d=>
+    (!filtros.campus||d.campus===filtros.campus) &&
+    (!filtros.nat||d.nat===filtros.nat) &&
+    (!filtros.est||d.est===filtros.est) &&
+    (!filtros.tipo||d.tipo===filtros.tipo) &&
+    (!filtros.txt||d.nombre.toLowerCase().includes(filtros.txt.toLowerCase()))
+  );
+}
+
+const VISTAS=[["dashboard","Resumen"],["calendario","Calendario"],["kanban","Por mes"],["gantt","Periodos"],["lista","Lista"]];
+document.getElementById("tabs").innerHTML=VISTAS.map(([k,n])=>
+  '<button class="tab'+(k==="dashboard"?" on":"")+'" data-v="'+k+'">'+n+'</button>').join('');
+document.querySelectorAll(".tab[data-v]").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".tab[data-v]").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on"); vista=b.dataset.v; render();
+}));
+["fCampus","fNat","fEst","fTipo"].forEach(id=>{
+  document.getElementById(id).addEventListener("change",e=>{
+    filtros[{fCampus:"campus",fNat:"nat",fEst:"est",fTipo:"tipo"}[id]]=e.target.value; render();
+  });
+});
+document.getElementById("fTxt").addEventListener("input",e=>{filtros.txt=e.target.value;render();});
+document.getElementById("reset").addEventListener("click",()=>{
+  filtros={campus:"",nat:"",est:"",tipo:"",txt:""};
+  ["fCampus","fNat","fEst","fTipo"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("fTxt").value=""; render();
+});
+
+function render(){
+  const d=filtrar(), p=document.getElementById("panel");
+  if(!DATA.length){ p.innerHTML='<div class="empty">Sin datos</div>'; return; }
+  if(vista==="dashboard") p.innerHTML=vDash(d);
+  else if(vista==="calendario") p.innerHTML=vCal(d);
+  else if(vista==="kanban") p.innerHTML=vKanban(d);
+  else if(vista==="gantt") p.innerHTML=vGantt(d);
+  else p.innerHTML=vLista(d);
+}
+
+function metric(l,v,cls){ return '<div class="metric '+(cls||'')+'"><div class="lbl">'+l+'</div><div class="val">'+v+'</div></div>'; }
+function tabla(titulo,filas){
+  return '<div class="card"><h3 style="font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px">'+titulo+'</h3>'+
+    filas.map(([k,v])=>'<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px"><span>'+k+'</span><strong style="color:var(--navy)">'+v+'</strong></div>').join('')+'</div>';
+}
+function cuenta(d,k){ const m={}; d.forEach(x=>{ if(x[k]) m[x[k]]=(m[x[k]]||0)+1; }); return Object.entries(m).sort((a,b)=>b[1]-a[1]); }
+
+function vDash(d){
+  const sinF=d.filter(x=>!x.fi&&x.temp!=="Continuo"&&x.temp!=="On demand").length;
+  let h='<div class="metrics">'+
+    metric("Total",d.length)+
+    metric("Confirmadas",d.filter(x=>x.est==="Confirmado").length,"ok")+
+    metric("Tentativas",d.filter(x=>x.est==="Tentativo").length)+
+    metric("Sin fecha",sinF,sinF?"alert":"")+
+    metric("Insignia",d.filter(x=>x.tipo==="Insignia").length)+
+    metric("Continuas",d.filter(x=>x.temp==="Continuo").length)+'</div>';
+  h+='<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">';
+  h+=tabla("Por campus",cuenta(d,"campus"));
+  h+=tabla("Por naturaleza",cuenta(d,"nat"));
+  h+=tabla("Por estatus",cuenta(d,"est"));
+  h+=tabla("Por nivel",cuenta(d,"nivel"));
+  h+=tabla("Por alcance",cuenta(d,"alc"));
+  h+=tabla("Por dueño del producto",cuenta(d,"dueno"));
+  h+='</div>';
+  return h;
+}
+
+function vCal(d){
+  const con=d.filter(x=>x.fi);
+  if(!con.length) return '<div class="empty">Nada con fecha en este filtro</div>';
+  let h='';
+  MESES.forEach((mn,mi)=>{
+    const num=[8,9,10,11,12,1,2,3,4,5,6][mi];
+    const evs=con.filter(x=>x.fi.mes===num||(x.ff&&x.ff.mes===num)||(x.fi.mes<num&&x.ff&&x.ff.mes>num));
+    if(!evs.length) return;
+    h+='<div style="margin-bottom:26px"><h3 style="font-size:15px;font-weight:600;color:var(--navy);margin-bottom:10px">'+mn+' <span style="font-weight:400;color:var(--muted);font-size:12px">· '+evs.length+'</span></h3>';
+    h+='<div class="cal">'+["L","M","M","J","V","S","D"].map(x=>'<div class="dw">'+x+'</div>').join('');
+    const ini=PRIMER_DIA[num]||1;
+    for(let i=1;i<ini;i++) h+='<div></div>';
+    for(let dia=1;dia<=DIAS_MES[num];dia++){
+      const we=((ini-1+dia-1)%7)>=5;
+      const hoy=evs.filter(x=>{
+        if(x.fi.mes===num&&x.fi.dia===dia) return true;
+        if(x.fi.dia&&x.ff&&x.ff.dia&&x.fi.mes===num&&x.ff.mes===num) return dia>=x.fi.dia&&dia<=x.ff.dia;
+        return false;
+      });
+      h+='<div class="day'+(we?" we":"")+'"><div class="n">'+dia+'</div>';
+      hoy.forEach(x=>{
+        const c=HEX[x.campus]||"#888";
+        const tent=x.est==="Tentativo";
+        h+='<div class="ev'+(tent?" tent":"")+'" style="'+(tent?"border-color:"+c:"background:"+c)+'" title="'+x.nombre.replace(/"/g,"")+'">'+x.nombre+'</div>';
+      });
+      h+='</div>';
+    }
+    h+='</div></div>';
+  });
+  return h||'<div class="empty">Nada con día exacto en este filtro</div>';
+}
+
+function vKanban(d){
+  const con=d.filter(x=>x.fi);
+  let h='<div class="kb">';
+  MESES.forEach((mn,mi)=>{
+    const num=[8,9,10,11,12,1,2,3,4,5,6][mi];
+    const evs=con.filter(x=>x.fi.mes===num);
+    h+='<div><h3>'+mn+' · '+evs.length+'</h3>';
+    evs.forEach(x=>{
+      const c=HEX[x.campus]||"#888";
+      h+='<div class="kbi" style="border-left-color:'+c+';background:'+c+'12">'+x.nombre+
+         (x.est==="Tentativo"?'<div style="font-size:10px;color:var(--ambar);margin-top:3px">Tentativo</div>':'')+'</div>';
+    });
+    h+='</div>';
+  });
+  const cont=d.filter(x=>x.temp==="Continuo"||x.temp==="On demand");
+  h+='<div><h3>Continuo · '+cont.length+'</h3>';
+  cont.forEach(x=>{ const c=HEX[x.campus]||"#888";
+    h+='<div class="kbi" style="border-left-color:'+c+';background:'+c+'12">'+x.nombre+'</div>'; });
+  h+='</div></div>';
+  return h;
+}
+
+function vGantt(d){
+  const con=d.filter(x=>x.fi&&x.ff&&(x.fi.mes!==x.ff.mes||x.temp==="Rango"));
+  if(!con.length) return '<div class="empty">Nada con rango en este filtro</div>';
+  let h='<div class="gantt-head"><div></div><div class="gantt-months">'+MESES.map(m=>'<div>'+m+'</div>').join('')+'</div></div>';
+  con.sort((a,b)=>idxMes(a.fi.mes)-idxMes(b.fi.mes)).slice(0,60).forEach(x=>{
+    const a=idxMes(x.fi.mes), b=idxMes(x.ff.mes);
+    if(a<0) return;
+    const left=(a/11*100), width=Math.max(((b-a+1)/11*100),3);
+    const c=HEX[x.campus]||"#888";
+    h+='<div class="gantt-row"><div class="gantt-lab" title="'+x.nombre.replace(/"/g,"")+'">'+x.nombre+'</div>'+
+       '<div class="gantt-track"><div class="gantt-bar" style="left:'+left+'%;width:'+width+'%;background:'+c+
+       (x.est==="Tentativo"?';opacity:.4':'')+'"></div></div></div>';
+  });
+  return h;
+}
+
+function vLista(d){
+  let h='<div style="overflow-x:auto"><table><thead><tr>'+
+    ["Campus","Iniciativa o evento","Naturaleza","Temporalidad","Inicio","Fin","Estatus","Tipo","Alcance","Responsable"]
+    .map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>';
+  d.forEach(x=>{
+    const c=HEX[x.campus]||"#888";
+    h+='<tr>'+
+      '<td><span class="pill" style="background:'+c+'1f;color:'+c+'">'+x.campus+'</span></td>'+
+      '<td>'+x.nombre+'</td><td>'+x.nat+'</td><td>'+x.temp+'</td>'+
+      '<td>'+x.ini+'</td><td>'+x.fin+'</td>'+
+      '<td>'+(x.est==="Tentativo"?'<span style="color:var(--ambar)">'+x.est+'</span>':x.est)+'</td>'+
+      '<td>'+x.tipo+'</td><td>'+x.alc+'</td><td>'+x.resp+'</td></tr>';
+  });
+  return h+'</tbody></table></div>';
+}
+
+cargar();
+</script>
+</body>
+</html>
