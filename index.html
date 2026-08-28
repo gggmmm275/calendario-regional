@@ -44,6 +44,13 @@
   .day .n{font-size:11px;color:var(--muted);margin-bottom:4px}
   .ev{border-radius:4px;padding:3px 5px;font-size:10.5px;line-height:1.3;margin-bottom:3px;color:#fff;overflow:hidden;cursor:default}
   .ev.tent{background:transparent!important;border:1px dashed;color:var(--ink)!important}
+  .banners{margin-bottom:10px}
+  .chip-wrap{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .chip-hidden{display:none;margin-top:6px}
+  .chip-ev{display:inline-flex;align-items:center;border-radius:20px;padding:4px 12px;font-size:11.5px;color:#fff;white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis;cursor:default}
+  .chip-ev.tent{background:transparent!important;border:1px dashed;color:var(--ink)!important}
+  .chip-more{font-size:11.5px;color:var(--aqua);cursor:pointer;font-weight:500;padding:4px 8px;white-space:nowrap;border:none;background:none;font-family:inherit}
+  .chip-more:hover{text-decoration:underline}
   .kb{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:start}
   .kb h3{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:10px}
   .kbi{border-radius:6px;padding:7px 9px;font-size:12px;line-height:1.35;margin-bottom:6px;border-left:3px solid}
@@ -124,13 +131,27 @@ function parseCSV(txt){
 function normFecha(s){
   if(!s) return null;
   const t=String(s).trim().toLowerCase();
-  let m=t.match(/^(\d{1,2})\s+(\w{3})/);
+  let m=t.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-]\d{2,4}/);
+  if(m){ const dia=parseInt(m[1]), mes=parseInt(m[2]); if(mes>=1&&mes<=12&&dia>=1&&dia<=31) return {mes:mes,dia:dia}; }
+  m=t.match(/^(\d{1,2})\s+(\w{3})/);
   if(m){ const mes=MESNUM[m[2].slice(0,3)]; if(mes) return {mes:mes,dia:parseInt(m[1])}; }
   m=t.match(/^(\w{3})/);
   if(m){ const mes=MESNUM[m[1]]; if(mes) return {mes:mes,dia:null}; }
   return null;
 }
 function idxMes(mes){ const o=[8,9,10,11,12,1,2,3,4,5,6]; return o.indexOf(mes); }
+function tocaMes(x,num){
+  if(!x.fi) return false;
+  const ia=idxMes(x.fi.mes), ib=x.ff?idxMes(x.ff.mes):ia, im=idxMes(num);
+  if(ia<0||im<0) return false;
+  if(ib<0) return ia===im;
+  return im>=ia && im<=ib;
+}
+function tieneDiaEnMes(x,num){
+  if(x.fi.mes===num && x.fi.dia) return true;
+  if(x.fi.dia && x.ff && x.ff.dia && x.fi.mes===num && x.ff.mes===num) return true;
+  return false;
+}
 
 function cargar(){
   if(CSV_URL.indexOf("PEGAR")===0){
@@ -138,7 +159,7 @@ function cargar(){
     document.getElementById("meta").textContent="Sin conexión al Sheet";
     return;
   }
-  fetch(CSV_URL).then(r=>r.text()).then(txt=>{
+fetch(CSV_URL).then(r=>r.text()).then(txt=>{
     const filas=parseCSV(txt);
     let h=-1;
     for(let i=0;i<Math.min(filas.length,12);i++){ if(filas[i].some(x=>x.trim()==="Naturaleza")){h=i;break;} }
@@ -197,6 +218,15 @@ document.querySelectorAll(".tab[data-v]").forEach(b=>b.addEventListener("click",
   });
 });
 document.getElementById("fTxt").addEventListener("input",e=>{filtros.txt=e.target.value;render();});
+document.getElementById("panel").addEventListener("click",e=>{
+  const b=e.target.closest(".chip-more");
+  if(!b) return;
+  const cont=document.getElementById(b.dataset.target);
+  const hiddenDiv=cont.querySelector(".chip-hidden");
+  const abierto=hiddenDiv.style.display==="flex";
+  hiddenDiv.style.display=abierto?"none":"flex";
+  b.textContent=abierto?("+"+b.dataset.count+" más"):"Ver menos";
+});
 document.getElementById("reset").addEventListener("click",()=>{
   filtros={campus:"",nat:"",est:"",tipo:"",txt:""};
   ["fCampus","fNat","fEst","fTipo"].forEach(id=>document.getElementById(id).value="");
@@ -246,9 +276,26 @@ function vCal(d){
   let h='';
   MESES.forEach((mn,mi)=>{
     const num=[8,9,10,11,12,1,2,3,4,5,6][mi];
-    const evs=con.filter(x=>x.fi.mes===num||(x.ff&&x.ff.mes===num)||(x.fi.mes<num&&x.ff&&x.ff.mes>num));
+    const evs=con.filter(x=>tocaMes(x,num));
     if(!evs.length) return;
+    const banners=evs.filter(x=>!tieneDiaEnMes(x,num));
     h+='<div style="margin-bottom:26px"><h3 style="font-size:15px;font-weight:600;color:var(--navy);margin-bottom:10px">'+mn+' <span style="font-weight:400;color:var(--muted);font-size:12px">· '+evs.length+'</span></h3>';
+    if(banners.length){
+      const maxVisible=3;
+      const visible=banners.slice(0,maxVisible);
+      const hidden=banners.slice(maxVisible);
+      const mkChip=x=>{
+        const c=HEX[x.campus]||"#888";
+        const tent=x.est==="Tentativo";
+        return '<span class="chip-ev'+(tent?" tent":"")+'" style="'+(tent?"border-color:"+c:"background:"+c)+'" title="'+x.nombre.replace(/"/g,"")+' · todo el mes">'+x.nombre+'</span>';
+      };
+      h+='<div class="banners" id="ban-'+num+'">';
+      h+='<div class="chip-wrap">'+visible.map(mkChip).join('');
+      if(hidden.length) h+='<button class="chip-more" data-target="ban-'+num+'" data-count="'+hidden.length+'">+'+hidden.length+' más</button>';
+      h+='</div>';
+      if(hidden.length) h+='<div class="chip-wrap chip-hidden">'+hidden.map(mkChip).join('')+'</div>';
+      h+='</div>';
+    }
     h+='<div class="cal">'+["L","M","M","J","V","S","D"].map(x=>'<div class="dw">'+x+'</div>').join('');
     const ini=PRIMER_DIA[num]||1;
     for(let i=1;i<ini;i++) h+='<div></div>';
@@ -269,7 +316,7 @@ function vCal(d){
     }
     h+='</div></div>';
   });
-  return h||'<div class="empty">Nada con día exacto en este filtro</div>';
+  return h||'<div class="empty">Nada en este filtro</div>';
 }
 
 function vKanban(d){
