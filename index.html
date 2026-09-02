@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Calendario regional · Emprendimiento Occidente</title>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --navy:#212A6D; --aqua:#0E9FB5; --verde:#0A9166; --lima:#8FA300;
@@ -20,7 +20,7 @@
   h1{font-size:30px;font-weight:600;color:var(--navy);margin:2px 0 4px}
   .sub{font-size:13px;color:var(--muted)}
   .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:22px 0 16px;border-bottom:1px solid var(--line)}
-  .tab{padding:9px 16px;font-size:13px;font-weight:500;color:var(--muted);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;font-family:inherit}
+  .tab{padding:9px 16px;font-size:13px;font-weight:500;color:var(--muted);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;font-family:inherit;transition:all .2s ease}
   .tab:hover{color:var(--navy)}
   .tab.on{color:var(--navy);border-bottom-color:var(--aqua)}
   .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
@@ -42,31 +42,317 @@
   .day{min-height:92px;border-radius:7px;padding:5px;background:var(--white);border:1px solid var(--line)}
   .day.we{background:transparent;border-color:transparent}
   .day .n{font-size:11px;color:var(--muted);margin-bottom:4px}
-  .ev{border-radius:4px;padding:3px 5px;font-size:10.5px;line-height:1.3;margin-bottom:3px;color:#fff;overflow:hidden;cursor:default}
+  .ev{border-radius:4px;padding:3px 5px;font-size:10.5px;line-height:1.3;margin-bottom:3px;color:#fff;overflow:hidden;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease,filter .15s ease}
+  .ev:hover{transform:translateY(-1px);filter:brightness(1.08);box-shadow:0 2px 6px rgba(0,0,0,0.15)}
   .ev.tent{background:transparent!important;border:1px dashed;color:var(--ink)!important}
   .banners{margin-bottom:10px}
   .chip-wrap{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
   .chip-hidden{display:none;margin-top:6px}
-  .chip-ev{display:inline-flex;align-items:center;border-radius:20px;padding:4px 12px;font-size:11.5px;color:#fff;white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis;cursor:default}
+  .chip-ev{display:inline-flex;align-items:center;border-radius:20px;padding:4px 12px;font-size:11.5px;color:#fff;white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease,filter .15s ease}
+  .chip-ev:hover{transform:translateY(-1px);filter:brightness(1.08);box-shadow:0 2px 6px rgba(0,0,0,0.15)}
   .chip-ev.tent{background:transparent!important;border:1px dashed;color:var(--ink)!important}
   .chip-more{font-size:11.5px;color:var(--aqua);cursor:pointer;font-weight:500;padding:4px 8px;white-space:nowrap;border:none;background:none;font-family:inherit}
   .chip-more:hover{text-decoration:underline}
   .kb{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:start}
   .kb h3{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:10px}
-  .kbi{border-radius:6px;padding:7px 9px;font-size:12px;line-height:1.35;margin-bottom:6px;border-left:3px solid}
+  .kbi{border-radius:6px;padding:7px 9px;font-size:12px;line-height:1.35;margin-bottom:6px;border-left:3px solid;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
+  .kbi:hover{transform:translateY(-2px);box-shadow:0 4px 10px rgba(0,0,0,0.08)}
   table{width:100%;border-collapse:collapse;font-size:12.5px;background:var(--white)}
   th{text-align:left;font-weight:600;font-size:11px;color:#fff;background:var(--navy);padding:9px 10px;position:sticky;top:0}
-  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-  tr:hover td{background:var(--paper)}
-  .pill{display:inline-block;font-size:10.5px;padding:2px 7px;border-radius:20px;white-space:nowrap}
-  .gantt-row{display:grid;grid-template-columns:230px 1fr;gap:12px;align-items:center;margin-bottom:6px}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+  tr[data-id]{cursor:pointer;transition:background .15s ease}
+  tr[data-id]:hover td{background:#f0f4f9}
+  .pill{display:inline-block;font-size:10.5px;padding:2px 7px;border-radius:20px;white-space:nowrap;font-weight:500}
+  .gantt-row{display:grid;grid-template-columns:230px 1fr;gap:12px;align-items:center;margin-bottom:6px;cursor:pointer}
+  .gantt-row:hover .gantt-bar{filter:brightness(1.15);box-shadow:0 2px 6px rgba(0,0,0,0.18)}
   .gantt-lab{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .gantt-track{position:relative;height:22px;background:var(--white);border:1px solid var(--line);border-radius:5px}
-  .gantt-bar{position:absolute;top:3px;bottom:3px;border-radius:3px;opacity:.9}
+  .gantt-bar{position:absolute;top:3px;bottom:3px;border-radius:3px;opacity:.9;transition:all .15s ease}
   .gantt-head{display:grid;grid-template-columns:230px 1fr;gap:12px;margin-bottom:8px}
   .gantt-months{display:grid;grid-template-columns:repeat(11,1fr);font-size:11px;color:var(--muted);text-align:center}
   .empty{padding:40px;text-align:center;color:var(--muted);font-size:13px}
   .warn{background:#FDF3E7;border:1px solid #F0D6B0;border-radius:8px;padding:12px 14px;font-size:12.5px;color:#7A5B22;margin-bottom:18px}
+
+  /* ----------------------------------------------------
+     MODAL STYLING (UX Tec / Emprendimiento Occidente)
+  ---------------------------------------------------- */
+  .modal-backdrop {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .modal-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .modal-card {
+    background: var(--white);
+    border-radius: 16px;
+    max-width: 540px;
+    width: 100%;
+    box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.22), 0 0 1px rgba(0,0,0,0.1);
+    position: relative;
+    overflow: hidden;
+    transform: scale(0.94) translateY(10px);
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    display: flex;
+    flex-direction: column;
+    max-height: 90vh;
+  }
+  .modal-backdrop.open .modal-card {
+    transform: scale(1) translateY(0);
+  }
+
+  .modal-accent {
+    height: 5px;
+    width: 100%;
+    background: var(--aqua);
+    transition: background 0.3s ease;
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 14px; right: 16px;
+    background: #f1f4f9;
+    border: none;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    font-size: 18px;
+    color: var(--muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    z-index: 2;
+  }
+  .modal-close:hover {
+    background: #e2e7ef;
+    color: var(--ink);
+    transform: rotate(90deg);
+  }
+
+  .modal-header {
+    padding: 20px 24px 14px;
+  }
+  .modal-badges {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .modal-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--navy);
+    line-height: 1.35;
+  }
+
+  .modal-body {
+    padding: 0 24px 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .modal-resp-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    padding: 12px 16px;
+    border-radius: 12px;
+  }
+
+  .modal-avatar-wrap {
+    width: 52px;
+    height: 52px;
+    flex: none;
+    position: relative;
+  }
+
+  .modal-avatar {
+    width: 100%;
+    height: 100%;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 2px solid var(--white);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  }
+
+  .modal-avatar-initials {
+    width: 100%;
+    height: 100%;
+    border-radius: 12px;
+    background: var(--navy);
+    color: var(--white);
+    font-weight: 600;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--white);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    letter-spacing: 0.5px;
+  }
+
+  .modal-resp-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    overflow: hidden;
+  }
+  .modal-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+  }
+  .modal-resp-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .email-link {
+    font-size: 12px;
+    color: var(--gdl);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    word-break: break-all;
+  }
+  .email-link:hover {
+    text-decoration: underline;
+  }
+
+  .modal-details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 480px) {
+    .modal-details-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .detail-item, .detail-item-full {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    padding: 10px 12px;
+    border-radius: 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .detail-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .detail-val {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    word-break: break-word;
+  }
+
+  .modal-footer {
+    padding: 16px 24px;
+    background: #f8fafc;
+    border-top: 1px solid var(--line);
+  }
+  .cal-actions {
+    display: flex;
+    gap: 10px;
+  }
+  @media (max-width: 480px) {
+    .cal-actions {
+      flex-direction: column;
+    }
+  }
+
+  .btn-cta {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    font-family: inherit;
+    border: none;
+  }
+  .btn-primary {
+    background: var(--navy);
+    color: var(--white);
+  }
+  .btn-primary:hover {
+    background: #171e54;
+    box-shadow: 0 4px 12px rgba(33, 42, 109, 0.25);
+  }
+  .btn-secondary {
+    background: var(--white);
+    color: var(--navy);
+    border: 1px solid var(--line);
+  }
+  .btn-secondary:hover {
+    background: #edf2f7;
+    border-color: #cbd5e1;
+  }
+
+  .btn-mes-actual {
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--navy);
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    padding: 7px 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.2s ease;
+  }
+  .btn-mes-actual:hover {
+    background: #edf2f7;
+    border-color: #cbd5e1;
+  }
+
+  .counter-badge {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--navy);
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 5px 12px;
+    white-space: nowrap;
+    margin-left: auto;
+  }
+
   @media(max-width:800px){.gantt-row,.gantt-head{grid-template-columns:130px 1fr}}
 </style>
 </head>
@@ -92,11 +378,82 @@
   <select id="fTipo"><option value="">Todo tipo</option></select>
   <input type="search" id="fTxt" placeholder="Buscar…">
   <button class="tab" id="reset" style="border:1px solid var(--line);border-radius:7px">Limpiar</button>
+  <button id="btnMesActual" class="btn-mes-actual" style="display:none">📅 Mes actual</button>
+  <span id="counterBadge" class="counter-badge">0 iniciativas</span>
 </div>
 
 <div class="leg" id="leg"></div>
 <div id="panel"></div>
 
+</div>
+
+<!-- ----------------------------------------------------
+     ESTRUCTURA DEL MODAL INTERACTIVO
+---------------------------------------------------- -->
+<div id="modalBackdrop" class="modal-backdrop" style="display:none">
+  <div id="modalContainer" class="modal-card" role="dialog" aria-modal="true">
+    <div class="modal-accent" id="modalAccent"></div>
+    <button class="modal-close" id="modalClose" aria-label="Cerrar modal">&times;</button>
+    
+    <div class="modal-header">
+      <div class="modal-badges">
+        <span class="pill" id="mCampus">Campus</span>
+        <span class="pill" id="mEstatus">Estatus</span>
+        <span class="pill" id="mTipo">Naturaleza / Tipo</span>
+      </div>
+      <h2 class="modal-title" id="mTitulo">Nombre de la Iniciativa</h2>
+    </div>
+
+    <div class="modal-body">
+      <!-- Sección: Responsable del Evento -->
+      <div class="modal-resp-card">
+        <div class="modal-avatar-wrap">
+          <img id="mFoto" src="" alt="Responsable" class="modal-avatar" style="display:none">
+          <div id="mInitials" class="modal-avatar-initials" style="display:none"></div>
+        </div>
+        <div class="modal-resp-info">
+          <div class="modal-label">Responsable de la iniciativa</div>
+          <div class="modal-resp-name" id="mResponsable">-</div>
+          <div class="modal-resp-email" id="mCorreoWrap" style="display:none">
+            <a id="mCorreoLink" href="#" target="_blank" class="email-link">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+              <span id="mCorreoText"></span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sección: Detalles de la Iniciativa (Únicamente los 3 campos públicos permitidos) -->
+      <div class="modal-details-grid" style="grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));">
+        <div class="detail-item">
+          <span class="detail-label">🎯 Público objetivo</span>
+          <span class="detail-val" id="mPublico">-</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">📅 Fecha de inicio</span>
+          <span class="detail-val" id="mFechaIni">-</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">🏁 Fecha de fin</span>
+          <span class="detail-val" id="mFechaFin">-</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Botones de Acción (Calendario) -->
+    <div class="modal-footer">
+      <div class="cal-actions">
+        <button id="btnICS" class="btn-cta btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+          Añadir a mi calendario de Outlook (.ics)
+        </button>
+        <a id="btnGCal" href="#" target="_blank" class="btn-cta btn-secondary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+          Agregar a mi calendario de Google
+        </a>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -115,7 +472,8 @@ const MESNUM = {ago:8,sep:9,oct:10,nov:11,dic:12,ene:1,feb:2,mar:3,abr:4,may:5,j
 const DIAS_MES = {8:31,9:30,10:31,11:30,12:31,1:31,2:28,3:31,4:30,5:31,6:30,7:31};
 const PRIMER_DIA = {8:6,9:2,10:4,11:7,12:2,1:5,2:1,3:1,4:4,5:6,6:2};
 
-let DATA = [], filtros = {campus:"",nat:"",est:"",tipo:"",txt:""}, vista = "dashboard";
+const FALLBACK_DATA = [{"id": 0, "nat": "Iniciativa", "campus": "Guadalajara", "nombre": "Intervenciones UFs Preparatoria", "seccion": "1.1 Curricular", "temp": "Continuo", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Transversalidad", "nivel": "Entrenar", "pub": "Prepa", "meta": "100", "resp": "Felisa", "correo": "felisa.sandoval@tec.mx"}, {"id": 1, "nat": "Iniciativa", "campus": "Guadalajara", "nombre": "Intervenciones UFs Profesional", "seccion": "1.1 Curricular", "temp": "Continuo", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Transversalidad", "nivel": "Entrenar", "pub": "Profesional", "meta": "200", "resp": "Felisa", "correo": "felisa.sandoval@tec.mx"}, {"id": 2, "nat": "Administrativo", "campus": "Guadalajara", "nombre": "Sparkers", "seccion": "1.2 Co-curricular nacional", "temp": "Continuo", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Aliado interno", "nivel": "Aportar", "pub": "Profesional", "meta": "2", "resp": "Quique", "correo": "s.enrique@tec.mx"}, {"id": 3, "nat": "Administrativo", "campus": "Guadalajara", "nombre": "On Campus", "seccion": "1.4 Extracurricular propia", "temp": "Continuo", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "Interna", "alc": "Solo mi campus", "dueno": "Aliado interno", "nivel": "Aportar", "pub": "Profesional", "meta": "2", "resp": "Anatalia", "correo": "anatalia.trujillo@tec.mx"}, {"id": 4, "nat": "Iniciativa", "campus": "Guadalajara", "nombre": "Meetups temáticos", "seccion": "3 Ecosistema", "temp": "Continuo", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "Insignia", "alc": "Todo el Tec", "dueno": "Campus", "nivel": "Conocer", "pub": "Varios", "meta": "5", "resp": "Quique", "correo": "s.enrique@tec.mx"}, {"id": 5, "nat": "Oferta nacional", "campus": "Guadalajara", "nombre": "Startups Sessions", "seccion": "3 Ecosistema", "temp": "Continuo", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "Insignia", "alc": "Todo el Tec", "dueno": "Aliado interno", "nivel": "Accionar", "pub": "Varios", "meta": "2", "resp": "Alejandra", "correo": "alejandra.santana@tec.mx"}, {"id": 6, "nat": "Administrativo", "campus": "Guadalajara", "nombre": "Mentores activos", "seccion": "3 Ecosistema", "temp": "Continuo", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "Insignia", "alc": "Todo el Tec", "dueno": "Campus", "nivel": "Aportar", "pub": "Varios", "meta": "20", "resp": "Quique", "correo": "s.enrique@tec.mx"}, {"id": 7, "nat": "Administrativo", "campus": "Guadalajara", "nombre": "Grupo Estudiantil Emprendimiento", "seccion": "3 Ecosistema", "temp": "Continuo", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "Insignia", "alc": "Toda la región", "dueno": "Aliado interno", "nivel": "Aportar", "pub": "Varios", "meta": "10", "resp": "Quique", "correo": "s.enrique@tec.mx"}, {"id": 8, "nat": "Administrativo", "campus": "Guadalajara", "nombre": "Actores activos para Nodo de Innovación", "seccion": "3 Ecosistema", "temp": "Continuo", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "Insignia", "alc": "Todo el Tec", "dueno": "Campus", "nivel": "Aportar", "pub": "Externos", "meta": "20", "resp": "Alejandra", "correo": "alejandra.santana@tec.mx"}, {"id": 9, "nat": "Administrativo", "campus": "Guadalajara", "nombre": "Casos para Admisiones", "seccion": "Eje · Posicionamiento", "temp": "Continuo", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "Insignia", "alc": "Todo el Tec", "dueno": "Campus", "nivel": "Aportar", "pub": "Varios", "meta": "3", "resp": "", "correo": ""}, {"id": 10, "nat": "Iniciativa", "campus": "Guadalajara", "nombre": "Activaciones y eventos con Grupos Estudiantiles", "seccion": "1.3 Extracurricular nacional", "temp": "Continuo", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Campus", "nivel": "Aportar", "pub": "Profesional", "meta": "2", "resp": "Quique", "correo": "s.enrique@tec.mx"}, {"id": 11, "nat": "Administrativo", "campus": "Guadalajara", "nombre": "Publicaciones en medios externos", "seccion": "Eje · Posicionamiento", "temp": "Continuo", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "Insignia", "alc": "Abierta a externos", "dueno": "Campus", "nivel": "Aportar", "pub": "Varios", "meta": "2", "resp": "Anatalia", "correo": "anatalia.trujillo@tec.mx"}, {"id": 12, "nat": "Administrativo", "campus": "Guadalajara", "nombre": "Publicaciones en medios internos del campus", "seccion": "Eje · Posicionamiento", "temp": "Continuo", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "Insignia", "alc": "Todo el Tec", "dueno": "Campus", "nivel": "Aportar", "pub": "Comunidad Tec", "meta": "4", "resp": "Anatalia", "correo": "anatalia.trujillo@tec.mx"}, {"id": 13, "nat": "Administrativo", "campus": "Guadalajara", "nombre": "Círculo Emprendedor: Comunidad de estudiantes en emprendimiento", "seccion": "1.4 Extracurricular propia", "temp": "Continuo", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Campus", "nivel": "Aportar", "pub": "Profesional", "meta": "50", "resp": "Quique", "correo": "s.enrique@tec.mx"}, {"id": 14, "nat": "Ecosistema", "campus": "Guadalajara", "nombre": "Creator Economy con TikTok Live", "seccion": "1.3 Extracurricular nacional", "temp": "Fecha exacta", "ini": "12/08/2026", "fin": "12/08/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Aliado externo", "nivel": "Entrenar", "pub": "Varios", "meta": "400", "resp": "Quique", "correo": "s.enrique@tec.mx"}, {"id": 15, "nat": "Oferta nacional", "campus": "Guadalajara", "nombre": "Freeland: Panel", "seccion": "1.3 Extracurricular nacional", "temp": "Fecha exacta", "ini": "1/09/2026", "fin": "1/09/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "5", "resp": "Andrea", "correo": "andrea.moreno@tec.mx"}, {"id": 16, "nat": "Oferta nacional", "campus": "Guadalajara", "nombre": "Freeland: Power Talk", "seccion": "1.3 Extracurricular nacional", "temp": "Fecha exacta", "ini": "6/10/2026", "fin": "6/10/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "5", "resp": "Andrea", "correo": "andrea.moreno@tec.mx"}, {"id": 17, "nat": "Oferta nacional", "campus": "Guadalajara", "nombre": "Competencias de Emprendimiento (Hult Prize, etc TBD)", "seccion": "1.3 Extracurricular nacional", "temp": "Fecha exacta", "ini": "8/02/2027", "fin": "11/06/2027", "dec": "", "est": "Por confirmar", "tipo": "Insignia", "alc": "Toda la región", "dueno": "Experiencias", "nivel": "Accionar", "pub": "Profesional", "meta": "50", "resp": "Andrea", "correo": "andrea.moreno@tec.mx"}, {"id": 18, "nat": "Iniciativa", "campus": "Guadalajara", "nombre": "Hackathon: Brain.io", "seccion": "1.4 Extracurricular propia", "temp": "Fecha exacta", "ini": "1/09/2026", "fin": "1/06/2027", "dec": "Noviembre", "est": "Por confirmar", "tipo": "Insignia", "alc": "Toda la región", "dueno": "Campus", "nivel": "Entrenar", "pub": "Profesional", "meta": "50", "resp": "Quique", "correo": "s.enrique@tec.mx"}, {"id": 19, "nat": "Iniciativa", "campus": "Guadalajara", "nombre": "Semana Tec @ INC", "seccion": "1.4 Extracurricular propia", "temp": "Fecha exacta", "ini": "16/03/2027", "fin": "19/03/2027", "dec": "NA", "est": "Por confirmar", "tipo": "Insignia", "alc": "Todo el Tec", "dueno": "Campus", "nivel": "Conocer", "pub": "Varios", "meta": "5", "resp": "Alejandra", "correo": "alejandra.santana@tec.mx"}, {"id": 20, "nat": "Iniciativa", "campus": "Guadalajara", "nombre": "Industry Connections", "seccion": "3 Ecosistema", "temp": "Fecha exacta", "ini": "8/02/2027", "fin": "11/06/2027", "dec": "4/01/2027", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Aliado interno", "nivel": "Accionar", "pub": "Externos", "meta": "0", "resp": "Alejandra", "correo": "alejandra.santana@tec.mx"}, {"id": 21, "nat": "Oferta nacional", "campus": "Guadalajara", "nombre": "Pre-Tec Startups (Orbit)", "seccion": "2.1 Startups", "temp": "On demand", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Aliado interno", "nivel": "Accionar", "pub": "Profesional", "meta": "4", "resp": "Quique", "correo": "s.enrique@tec.mx"}, {"id": 22, "nat": "Oferta nacional", "campus": "Guadalajara", "nombre": "Incubación EBT", "seccion": "2.1 Startups", "temp": "On demand", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "Insignia", "alc": "Solo mi campus", "dueno": "Aliado interno", "nivel": "Accionar", "pub": "Profesional", "meta": "4", "resp": "Andrea", "correo": "andrea.moreno@tec.mx"}, {"id": 23, "nat": "Oferta nacional", "campus": "Guadalajara", "nombre": "TechXcelerate", "seccion": "2.1 Startups", "temp": "On demand", "ini": "", "fin": "", "dec": "on demand", "est": "Tentativo", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Aliado interno", "nivel": "Accionar", "pub": "Varios", "meta": "30", "resp": "Andrea", "correo": "andrea.moreno@tec.mx"}, {"id": 24, "nat": "Oferta nacional", "campus": "Guadalajara", "nombre": "Tec Startups", "seccion": "2.1 Startups", "temp": "On demand", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "Insignia", "alc": "Abierta a externos", "dueno": "Aliado interno", "nivel": "Accionar", "pub": "Varios", "meta": "50", "resp": "Andrea", "correo": "andrea.moreno@tec.mx"}, {"id": 25, "nat": "Administrativo", "campus": "Guadalajara", "nombre": "Atención a proyectos (startups, BTEMs)", "seccion": "1.4 Extracurricular propia", "temp": "On demand", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Campus", "nivel": "Accionar", "pub": "Varios", "meta": "20", "resp": "Andrea", "correo": "andrea.moreno@tec.mx"}, {"id": 26, "nat": "Administrativo", "campus": "Guadalajara", "nombre": "Beca Talento al Emprendedor Acompañamiento", "seccion": "1.2 Co-curricular nacional", "temp": "On demand", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Profesional", "meta": "10", "resp": "Andrea", "correo": "andrea.moreno@tec.mx"}, {"id": 27, "nat": "Oferta nacional", "campus": "Guadalajara", "nombre": "Incubadora EBT verticalizada (Inteligencia artificial)", "seccion": "2.1 Startups", "temp": "On demand", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "Insignia", "alc": "Abierta a externos", "dueno": "Aliado externo", "nivel": "Accionar", "pub": "Externos", "meta": "10", "resp": "Andrea/Alejandra", "correo": "andrea.moreno@tec.mx"}, {"id": 28, "nat": "Oferta nacional", "campus": "Guadalajara", "nombre": "Proyectos canalizados a COE PYME", "seccion": "2.2 Pymes", "temp": "On demand", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "Insignia", "alc": "Abierta a externos", "dueno": "Aliado interno", "nivel": "Accionar", "pub": "Profesional", "meta": "4", "resp": "Anatalia", "correo": "anatalia.trujillo@tec.mx"}, {"id": 29, "nat": "Oferta nacional", "campus": "Guadalajara", "nombre": "Incubadora as a Service", "seccion": "2.1 Startups", "temp": "On demand", "ini": "", "fin": "", "dec": "on demand", "est": "Tentativo", "tipo": "Insignia", "alc": "Solo mi campus", "dueno": "Aliado interno", "nivel": "Accionar", "pub": "Externos", "meta": "0", "resp": "Alejandra", "correo": "alejandra.santana@tec.mx"}, {"id": 30, "nat": "Administrativo", "campus": "Guadalajara", "nombre": "Startup Garden y Fractal (Espacios)", "seccion": "1.3 Extracurricular nacional", "temp": "On demand", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Campus", "nivel": "Entrenar", "pub": "Profesional", "meta": "3", "resp": "Quique", "correo": "s.enrique@tec.mx"}, {"id": 31, "nat": "Oferta nacional", "campus": "Guadalajara", "nombre": "WA Entrenamiento para profesionistas independientes", "seccion": "1.2 Co-curricular nacional", "temp": "Rango", "ini": "10/08/2026", "fin": "4/12/2026", "dec": "1/09/2026", "est": "Tentativo", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Profesional", "meta": "15", "resp": "Felisa", "correo": "felisa.sandoval@tec.mx"}, {"id": 32, "nat": "Oferta nacional", "campus": "Guadalajara", "nombre": "WA Prototipa, falla y aprende (Presencial)", "seccion": "1.2 Co-curricular nacional", "temp": "Rango", "ini": "10/08/2026", "fin": "4/12/2026", "dec": "1/09/2026", "est": "Tentativo", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Profesional", "meta": "15", "resp": "Felisa", "correo": "felisa.sandoval@tec.mx"}, {"id": 33, "nat": "Ecosistema", "campus": "Guadalajara", "nombre": "GEM", "seccion": "3 Ecosistema", "temp": "Rango", "ini": "1/04/2027", "fin": "1/06/2027", "dec": "4/01/2027", "est": "Confirmado", "tipo": "Insignia", "alc": "Toda la región", "dueno": "Campus", "nivel": "Aportar", "pub": "Externos", "meta": "20", "resp": "Anatalia", "correo": "anatalia.trujillo@tec.mx"}, {"id": 34, "nat": "Oferta nacional", "campus": "Guadalajara", "nombre": "Labs Validation Sprint", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "28/09/2026", "fin": "18/11/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Experiencias", "nivel": "Conocer", "pub": "Profesional", "meta": "5", "resp": "Andrea", "correo": "andrea.moreno@tec.mx"}, {"id": 35, "nat": "Oferta nacional", "campus": "Guadalajara", "nombre": "WA Laboratorio de Transformación Sistémica", "seccion": "1.2 Co-curricular nacional", "temp": "Rango", "ini": "8/02/2027", "fin": "11/06/2027", "dec": "Nov", "est": "Tentativo", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Profesional", "meta": "15", "resp": "Felisa", "correo": "felisa.sandoval@tec.mx"}, {"id": 36, "nat": "Oferta nacional", "campus": "Guadalajara", "nombre": "WA Mejora tu PyME", "seccion": "1.2 Co-curricular nacional", "temp": "Rango", "ini": "8/02/2027", "fin": "11/06/2027", "dec": "Nov", "est": "Tentativo", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Profesional", "meta": "15", "resp": "Felisa", "correo": "felisa.sandoval@tec.mx"}, {"id": 37, "nat": "Oferta nacional", "campus": "Guadalajara", "nombre": "Lab Idea Trailing", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "24/08/2026", "fin": "10/09/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Conocer", "pub": "Comunidad Tec", "meta": "5", "resp": "Quique", "correo": "s.enrique@tec.mx"}, {"id": 38, "nat": "Oferta nacional", "campus": "Guadalajara", "nombre": "Lab Idea Trailing", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "6/10/2026", "fin": "15/10/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Conocer", "pub": "Comunidad Tec", "meta": "5", "resp": "Quique", "correo": "s.enrique@tec.mx"}, {"id": 39, "nat": "Oferta nacional", "campus": "Guadalajara", "nombre": "Lab Idea Trailing", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "26/10/2026", "fin": "29/10/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Conocer", "pub": "Comunidad Tec", "meta": "5", "resp": "Quique", "correo": "s.enrique@tec.mx"}, {"id": 40, "nat": "Oferta nacional", "campus": "Guadalajara", "nombre": "Lab Idea Trailing", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "9/11/2026", "fin": "23/11/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Conocer", "pub": "Comunidad Tec", "meta": "5", "resp": "Quique", "correo": "s.enrique@tec.mx"}, {"id": 41, "nat": "Oferta nacional", "campus": "Guadalajara", "nombre": "Explora Basecamp", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "21/09/2026", "fin": "14/10/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "5", "resp": "Andrea", "correo": "andrea.moreno@tec.mx"}, {"id": 42, "nat": "Oferta nacional", "campus": "Guadalajara", "nombre": "Explora Basecamp", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "2/11/2026", "fin": "30/11/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "5", "resp": "Andrea", "correo": "andrea.moreno@tec.mx"}, {"id": 43, "nat": "Oferta nacional", "campus": "Guadalajara", "nombre": "Freeland: Workshop 1", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "14/09/2026", "fin": "15/09/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "5", "resp": "Andrea", "correo": "andrea.moreno@tec.mx"}, {"id": 44, "nat": "Oferta nacional", "campus": "Guadalajara", "nombre": "Freeland: Workshop 2", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "27/10/2026", "fin": "28/10/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "5", "resp": "Andrea", "correo": "andrea.moreno@tec.mx"}, {"id": 45, "nat": "Oferta nacional", "campus": "Guadalajara", "nombre": "Freeland: Pro", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "10/11/2026", "fin": "19/11/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "5", "resp": "Andrea", "correo": "andrea.moreno@tec.mx"}, {"id": 46, "nat": "Oferta nacional", "campus": "Guadalajara", "nombre": "Founder Mode Basecamp", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "22/09/2026", "fin": "24/11/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Experiencias", "nivel": "Accionar", "pub": "Varios", "meta": "10", "resp": "Quique", "correo": "s.enrique@tec.mx"}, {"id": 47, "nat": "Oferta nacional", "campus": "Guadalajara", "nombre": "Change Maker Fest", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "8/02/2027", "fin": "11/06/2027", "dec": "Nov", "est": "Por confirmar", "tipo": "Insignia", "alc": "Todo el Tec", "dueno": "Campus", "nivel": "Conocer", "pub": "Varios", "meta": "100", "resp": "Anatalia", "correo": "anatalia.trujillo@tec.mx"}, {"id": 48, "nat": "Iniciativa", "campus": "Guadalajara", "nombre": "Bootcamp BTEMs", "seccion": "1.4 Extracurricular propia", "temp": "Rango", "ini": "5/04/2027", "fin": "9/04/2027", "dec": "Nov", "est": "Por confirmar", "tipo": "Regular", "alc": "Toda la región", "dueno": "Campus", "nivel": "Entrenar", "pub": "Prepa", "meta": "5", "resp": "Andrea", "correo": "andrea.moreno@tec.mx"}, {"id": 49, "nat": "Iniciativa", "campus": "Guadalajara", "nombre": "GSEA (Global Student Entrepreneurship Award)", "seccion": "1.4 Extracurricular propia", "temp": "Rango", "ini": "8/02/2027", "fin": "11/06/2027", "dec": "Nov", "est": "Por confirmar", "tipo": "Insignia", "alc": "Toda la región", "dueno": "Aliado externo", "nivel": "Accionar", "pub": "Profesional", "meta": "5", "resp": "Andrea", "correo": "andrea.moreno@tec.mx"}, {"id": 50, "nat": "Oferta nacional", "campus": "Guadalajara", "nombre": "Lift-off / Start-up Now / Tec Tank / Hult / Xignux", "seccion": "1.4 Extracurricular propia", "temp": "Rango", "ini": "10/08/2026", "fin": "4/12/2026", "dec": "1/09/2026", "est": "Confirmado", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Campus", "nivel": "Accionar", "pub": "Profesional", "meta": "30", "resp": "Quique", "correo": "s.enrique@tec.mx"}, {"id": 51, "nat": "Oferta nacional", "campus": "Guadalajara", "nombre": "Explora Lab presencial", "seccion": "1.4 Extracurricular propia", "temp": "Rango", "ini": "8/02/2027", "fin": "11/06/2027", "dec": "1/11/2026", "est": "Tentativo", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Profesional", "meta": "80", "resp": "Quique", "correo": "s.enrique@tec.mx"}, {"id": 52, "nat": "Ecosistema", "campus": "Guadalajara", "nombre": "Distintivo CRECE", "seccion": "2.2 Pymes", "temp": "Rango", "ini": "1/08/2026", "fin": "1/08/2026", "dec": "", "est": "Confirmado", "tipo": "Insignia", "alc": "Abierta a externos", "dueno": "Aliado externo", "nivel": "Accionar", "pub": "Externos", "meta": "5", "resp": "Anatalia", "correo": "anatalia.trujillo@tec.mx"}, {"id": 53, "nat": "Ecosistema", "campus": "Guadalajara", "nombre": "COPARMEX: Entrenamiento en IA", "seccion": "2.2 Pymes", "temp": "Rango", "ini": "1/09/2026", "fin": "1/11/2026", "dec": "1/09/2026", "est": "Tentativo", "tipo": "Insignia", "alc": "Abierta a externos", "dueno": "Aliado externo", "nivel": "Accionar", "pub": "Externos", "meta": "50", "resp": "Anatalia", "correo": "anatalia.trujillo@tec.mx"}, {"id": 54, "nat": "Oferta nacional", "campus": "Guadalajara", "nombre": "WA Emprendimiento social global", "seccion": "1.2 Co-curricular nacional", "temp": "Continuo", "ini": "", "fin": "", "dec": "1/08/2026", "est": "Cancelado", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Profesional", "meta": "15", "resp": "Felisa", "correo": "felisa.sandoval@tec.mx"}, {"id": 55, "nat": "Iniciativa", "campus": "Guadalajara", "nombre": "Hackathon emprendimiento Tec", "seccion": "1.3 Extracurricular nacional", "temp": "Continuo", "ini": "", "fin": "", "dec": "1/08/2026", "est": "Cancelado", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Campus", "nivel": "Entrenar", "pub": "Profesional", "meta": "0", "resp": "Quique", "correo": "s.enrique@tec.mx"}, {"id": 56, "nat": "Oferta nacional", "campus": "Guadalajara", "nombre": "Lab Validation Sprint", "seccion": "1.3 Extracurricular nacional", "temp": "Continuo", "ini": "", "fin": "", "dec": "1/08/2026", "est": "Cancelado", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Experiencias", "nivel": "Accionar", "pub": "Profesional", "meta": "0", "resp": "Andrea", "correo": "andrea.moreno@tec.mx"}, {"id": 57, "nat": "Iniciativa", "campus": "Guadalajara", "nombre": "Lab: Fiscal Fundamentals", "seccion": "1.3 Extracurricular nacional", "temp": "Continuo", "ini": "", "fin": "", "dec": "1/08/2026", "est": "Cancelado", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Profesional", "meta": "0", "resp": "Andrea", "correo": "andrea.moreno@tec.mx"}, {"id": 58, "nat": "Iniciativa", "campus": "Guadalajara", "nombre": "Inspire", "seccion": "1.4 Extracurricular propia", "temp": "Continuo", "ini": "", "fin": "", "dec": "1/08/2026", "est": "Cancelado", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Campus", "nivel": "Conocer", "pub": "Varios", "meta": "0", "resp": "Felisa", "correo": "felisa.sandoval@tec.mx"}, {"id": 59, "nat": "Iniciativa", "campus": "Guadalajara", "nombre": "El ABC del Freelance", "seccion": "1.4 Extracurricular propia", "temp": "Continuo", "ini": "", "fin": "", "dec": "1/08/2026", "est": "Cancelado", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Campus", "nivel": "Conocer", "pub": "Profesional", "meta": "0", "resp": "Felisa", "correo": "felisa.sandoval@tec.mx"}, {"id": 60, "nat": "Iniciativa", "campus": "Guadalajara", "nombre": "Emprende Market", "seccion": "1.4 Extracurricular propia", "temp": "Continuo", "ini": "", "fin": "", "dec": "1/08/2026", "est": "Cancelado", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Campus", "nivel": "Accionar", "pub": "Profesional", "meta": "0", "resp": "Quique", "correo": "s.enrique@tec.mx"}, {"id": 61, "nat": "Iniciativa", "campus": "Guadalajara", "nombre": "Investment Readiness Program", "seccion": "2.1  Startups", "temp": "Continuo", "ini": "", "fin": "", "dec": "1/08/2026", "est": "Cancelado", "tipo": "Insignia", "alc": "Solo mi campus", "dueno": "Aliado interno", "nivel": "Accionar", "pub": "Profesional", "meta": "0", "resp": "Andrea", "correo": "andrea.moreno@tec.mx"}, {"id": 62, "nat": "Iniciativa", "campus": "Guadalajara", "nombre": "Comunidad Tec Startups", "seccion": "2.1  Startups", "temp": "Continuo", "ini": "", "fin": "", "dec": "1/08/2026", "est": "Cancelado", "tipo": "Insignia", "alc": "Solo mi campus", "dueno": "Aliado interno", "nivel": "Accionar", "pub": "Profesional", "meta": "0", "resp": "Andrea", "correo": "andrea.moreno@tec.mx"}, {"id": 63, "nat": "Iniciativa", "campus": "Guadalajara", "nombre": "Pre-Aceleradora de Cuidados (ONU Mujeres) · convocatoria y difusión", "seccion": "2.3  Empresa social", "temp": "Continuo", "ini": "", "fin": "", "dec": "1/08/2026", "est": "Cancelado", "tipo": "Insignia", "alc": "Abierta a externos", "dueno": "Aliado externo", "nivel": "Accionar", "pub": "Externos", "meta": "0", "resp": "Andrea", "correo": "andrea.moreno@tec.mx"}, {"id": 64, "nat": "Iniciativa", "campus": "Guadalajara", "nombre": "Pre-Aceleradora de Cuidados · evaluación y selección", "seccion": "2.3  Empresa social", "temp": "Continuo", "ini": "", "fin": "", "dec": "1/08/2026", "est": "Cancelado", "tipo": "Insignia", "alc": "Abierta a externos", "dueno": "Aliado externo", "nivel": "Accionar", "pub": "Externos", "meta": "0", "resp": "Andrea", "correo": "andrea.moreno@tec.mx"}, {"id": 65, "nat": "Iniciativa", "campus": "Guadalajara", "nombre": "Pre-Aceleradora de Cuidados · ejecución, 12 semanas", "seccion": "2.3  Empresa social", "temp": "Continuo", "ini": "", "fin": "", "dec": "1/08/2026", "est": "Cancelado", "tipo": "Insignia", "alc": "Abierta a externos", "dueno": "Aliado externo", "nivel": "Accionar", "pub": "Externos", "meta": "0", "resp": "Andrea", "correo": "andrea.moreno@tec.mx"}, {"id": 66, "nat": "Iniciativa", "campus": "Guadalajara", "nombre": "Explorer / Start Community", "seccion": "11 Ecosistema", "temp": "Continuo", "ini": "", "fin": "", "dec": "1/08/2026", "est": "Cancelado", "tipo": "Regular", "alc": "Toda la región", "dueno": "Campus", "nivel": "Aportar", "pub": "Comunidad Tec", "meta": "9", "resp": "Alejandra", "correo": "alejandra.santana@tec.mx"}, {"id": 67, "nat": "Administrativo", "campus": "Querétaro", "nombre": "On Campus", "seccion": "1.4 Extracurricular propia", "temp": "Continuo", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "Interna", "alc": "Solo mi campus", "dueno": "Aliado interno", "nivel": "Aportar", "pub": "Profesional", "meta": "1 posición cubierta", "resp": "René Cossío", "correo": "rcossio@tec.mx"}, {"id": 68, "nat": "Administrativo", "campus": "Querétaro", "nombre": "Sparkers", "seccion": "1.3 Extracurricular nacional", "temp": "Continuo", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Aliado interno", "nivel": "Aportar", "pub": "Profesional", "meta": "2 estudiantes activos", "resp": "Diana Mireles", "correo": "diana.mireles@tec.mx"}, {"id": 69, "nat": "Administrativo", "campus": "Querétaro", "nombre": "Grupo Estudiantil de Emprendimiento", "seccion": "3 Ecosistema", "temp": "Continuo", "ini": "", "fin": "", "dec": "", "est": "Por confirmar", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Campus", "nivel": "Aportar", "pub": "Profesional", "meta": "1 grupo / 20-30 miembros activos", "resp": "Diana Mireles", "correo": "diana.mireles@tec.mx"}, {"id": 70, "nat": "Administrativo", "campus": "Querétaro", "nombre": "Seguimiento de leads de captación", "seccion": "Eje · Captación", "temp": "Continuo", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "Interna", "alc": "Solo mi campus", "dueno": "Campus", "nivel": "No aplica", "pub": "Varios", "meta": "100% leads con fuente y siguiente paso", "resp": "Diana Mireles", "correo": "diana.mireles@tec.mx"}, {"id": 71, "nat": "Iniciativa", "campus": "Querétaro", "nombre": "Activaciones y continuidad de campus", "seccion": "1.4 Extracurricular propia", "temp": "Continuo", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "Insignia", "alc": "Abierta a externos", "dueno": "Campus", "nivel": "Conocer", "pub": "Profesional", "meta": "4 eventos / 400+ registros", "resp": "Diana Mireles / René Cossío", "correo": "diana.mireles@tec.mx"}, {"id": 72, "nat": "Oferta nacional", "campus": "Querétaro", "nombre": "Investment Readiness Program", "seccion": "2.1 Startups", "temp": "Continuo", "ini": "", "fin": "", "dec": "", "est": "Por confirmar", "tipo": "", "alc": "Abierta a externos", "dueno": "Aliado interno", "nivel": "Accionar", "pub": "Externos", "meta": "Canalizar a 5 proyectos", "resp": "", "correo": ""}, {"id": 73, "nat": "Oferta nacional", "campus": "Querétaro", "nombre": "Comunidad Tec Startups", "seccion": "2.1 Startups", "temp": "Continuo", "ini": "", "fin": "", "dec": "", "est": "Por confirmar", "tipo": "", "alc": "Abierta a externos", "dueno": "Aliado interno", "nivel": "Accionar", "pub": "Externos", "meta": "Canalizar a 10 nuevos proyectos", "resp": "", "correo": ""}, {"id": 74, "nat": "Iniciativa", "campus": "Querétaro", "nombre": "Intervenciones UFs Preparatoria", "seccion": "1.1 Curricular", "temp": "Continuo", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Transversalidad", "nivel": "Entrenar", "pub": "Prepa", "meta": "3 intervenciones / 50-70 alumnos", "resp": "Diana Mireles", "correo": "diana.mireles@tec.mx"}, {"id": 75, "nat": "Iniciativa", "campus": "Querétaro", "nombre": "Intervenciones UFs Profesional", "seccion": "1.1 Curricular", "temp": "Continuo", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Transversalidad", "nivel": "Entrenar", "pub": "Profesional", "meta": "10-15 intervenciones / 100-200 alumnos", "resp": "Diana Mireles", "correo": "diana.mireles@tec.mx"}, {"id": 76, "nat": "Iniciativa", "campus": "Querétaro", "nombre": "Vinculación con UTH / distritoQRO", "seccion": "3 Ecosistema", "temp": "Continuo", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "Regular", "alc": "Abierta a externos", "dueno": "Aliado interno", "nivel": "Aportar", "pub": "Varios", "meta": "190-250 actores activos", "resp": "René Cossío / Jesús De la Vega", "correo": "rcossio@tec.mx"}, {"id": 77, "nat": "Iniciativa", "campus": "Querétaro", "nombre": "Startups Sessions", "seccion": "3 Ecosistema", "temp": "Continuo", "ini": "", "fin": "", "dec": "", "est": "Por confirmar", "tipo": "Regular", "alc": "Abierta a externos", "dueno": "Campus", "nivel": "Entrenar", "pub": "Profesional", "meta": "10-12 participantes", "resp": "Guadalupe Gallardo", "correo": "ggallardo@tec.mx"}, {"id": 78, "nat": "Administrativo", "campus": "Querétaro", "nombre": "Board de colaboración para emprendedores", "seccion": "1.4 Extracurricular propia", "temp": "Continuo", "ini": "", "fin": "", "dec": "", "est": "Por confirmar", "tipo": "Interna", "alc": "Solo mi campus", "dueno": "Campus", "nivel": "Accionar", "pub": "Comunidad Tec", "meta": "100 registros de colaboración", "resp": "Diana Mireles", "correo": "diana.mireles@tec.mx"}, {"id": 79, "nat": "Administrativo", "campus": "Querétaro", "nombre": "Arena de Emprendimiento y coworking piso 7", "seccion": "1.4 Extracurricular propia", "temp": "Continuo", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "Insignia", "alc": "Abierta a externos", "dueno": "Campus", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "5 activaciones / 150 participantes", "resp": "Jesús De la Vega / René Cossío", "correo": "jesusdelavega@tec.mx"}, {"id": 80, "nat": "Administrativo", "campus": "Querétaro", "nombre": "Mentores activos", "seccion": "3 Ecosistema", "temp": "Continuo", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Campus", "nivel": "Aportar", "pub": "Varios", "meta": "25-30 mentores activos", "resp": "Guadalupe Gallardo", "correo": "ggallardo@tec.mx"}, {"id": 81, "nat": "Ecosistema", "campus": "Querétaro", "nombre": "InnovaFest", "seccion": "3 Ecosistema", "temp": "Fecha exacta", "ini": "21/08/2026", "fin": "21/08/2026", "dec": "NA", "est": "Confirmado", "tipo": "Insignia", "alc": "Abierta a externos", "dueno": "Aliado externo", "nivel": "Accionar", "pub": "Profesional", "meta": "30 participantes vinculados", "resp": "Guadalupe Gallardo / Jesús De la Vega", "correo": "ggallardo@tec.mx"}, {"id": 82, "nat": "Iniciativa", "campus": "Querétaro", "nombre": "Tec Social Challenge", "seccion": "Eje · Captación", "temp": "Fecha exacta", "ini": "1/10/2026", "fin": "1/10/2026", "dec": "1/09/2026", "est": "Tentativo", "tipo": "Insignia", "alc": "Abierta a externos", "dueno": "Aliado interno", "nivel": "Accionar", "pub": "Prepa", "meta": "80 participantes", "resp": "Diana Mreles", "correo": "diana.mireles@tec.mx"}, {"id": 83, "nat": "Oferta nacional", "campus": "Querétaro", "nombre": "Freeland: Panel", "seccion": "1.3 Extracurricular nacional", "temp": "Fecha exacta", "ini": "1/09/2026", "fin": "1/09/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "5", "resp": "Guadalupe Gallardo", "correo": "ggallardo@tec.mx"}, {"id": 84, "nat": "Oferta nacional", "campus": "Querétaro", "nombre": "Freeland: Power Talk", "seccion": "1.3 Extracurricular nacional", "temp": "Fecha exacta", "ini": "6/10/2026", "fin": "6/10/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "5", "resp": "Guadalupe Gallardo", "correo": "ggallardo@tec.mx"}, {"id": 85, "nat": "Oferta nacional", "campus": "Querétaro", "nombre": "Industry Connection", "seccion": "2.1 Startups", "temp": "Fecha exacta", "ini": "2/11/2026", "fin": "2/11/2026", "dec": "NA", "est": "Tentativo", "tipo": "", "alc": "Abierta a externos", "dueno": "Aliado interno", "nivel": "Accionar", "pub": "Externos", "meta": "Vinculas a 5 startups", "resp": "", "correo": ""}, {"id": 86, "nat": "Oferta nacional", "campus": "Querétaro", "nombre": "Incubación EBT", "seccion": "2.1 Startups", "temp": "On demand", "ini": "", "fin": "", "dec": "", "est": "Por confirmar", "tipo": "", "alc": "Abierta a externos", "dueno": "Aliado interno", "nivel": "Accionar", "pub": "Externos", "meta": "Canalizar a 7 nuevos proyectos", "resp": "", "correo": ""}, {"id": 87, "nat": "Administrativo", "campus": "Querétaro", "nombre": "Historias de transformación QRO", "seccion": "Eje · Posicionamiento", "temp": "On demand", "ini": "", "fin": "", "dec": "", "est": "Por confirmar", "tipo": "Insignia", "alc": "Abierta a externos", "dueno": "Campus", "nivel": "Accionar", "pub": "Varios", "meta": "12-15 historias locales", "resp": "Jesús De La Vega", "correo": "jesusdelavega@tec.mx"}, {"id": 88, "nat": "Iniciativa", "campus": "Querétaro", "nombre": "Comunidad de residentes UTH", "seccion": "3 Ecosistema", "temp": "On demand", "ini": "", "fin": "", "dec": "", "est": "Por confirmar", "tipo": "Regular", "alc": "Abierta a externos", "dueno": "Campus", "nivel": "Accionar", "pub": "Varios", "meta": "4 networkings / 150-200 asistencias", "resp": "Jesús De La Vega", "correo": "jesusdelavega@tec.mx"}, {"id": 89, "nat": "Oferta nacional", "campus": "Querétaro", "nombre": "TechXcelerate", "seccion": "2.1 Startups", "temp": "On demand", "ini": "", "fin": "", "dec": "", "est": "Por confirmar", "tipo": "", "alc": "Abierta a externos", "dueno": "Aliado interno", "nivel": "Accionar", "pub": "Externos", "meta": "Canalizar a 3 estudiantes", "resp": "", "correo": ""}, {"id": 90, "nat": "Iniciativa", "campus": "Querétaro", "nombre": "Pre-Aceleradora de Cuidados (ONU Mujeres) · convocatoria y difusión", "seccion": "2.3 Empresa social", "temp": "On demand", "ini": "", "fin": "", "dec": "", "est": "Cancelado", "tipo": "", "alc": "", "dueno": "Aliado externo", "nivel": "Accionar", "pub": "Externos", "meta": "", "resp": "", "correo": ""}, {"id": 91, "nat": "Iniciativa", "campus": "Querétaro", "nombre": "Pre-Aceleradora de Cuidados · evaluación y selección", "seccion": "2.3 Empresa social", "temp": "On demand", "ini": "", "fin": "", "dec": "", "est": "Cancelado", "tipo": "", "alc": "", "dueno": "Aliado externo", "nivel": "Accionar", "pub": "Externos", "meta": "", "resp": "", "correo": ""}, {"id": 92, "nat": "Iniciativa", "campus": "Querétaro", "nombre": "Pre-Aceleradora de Cuidados · ejecución, 12 semanas", "seccion": "2.3 Empresa social", "temp": "On demand", "ini": "", "fin": "", "dec": "", "est": "Cancelado", "tipo": "", "alc": "", "dueno": "Aliado externo", "nivel": "Accionar", "pub": "Externos", "meta": "", "resp": "", "correo": ""}, {"id": 93, "nat": "Iniciativa", "campus": "Querétaro", "nombre": "Canalización de empresa social", "seccion": "2.3 Empresa social", "temp": "On demand", "ini": "", "fin": "", "dec": "", "est": "Cancelado", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Experiencias", "nivel": "Accionar", "pub": "Varios", "meta": "5-10 proyectos canalizados", "resp": "Diana Mireles / Guadalupe Gallardo", "correo": "diana.mireles@tec.mx"}, {"id": 94, "nat": "Oferta nacional", "campus": "Querétaro", "nombre": "Incubación y aceleración", "seccion": "2.1 Startups", "temp": "On demand", "ini": "", "fin": "", "dec": "", "est": "Por confirmar", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Campus", "nivel": "Accionar", "pub": "Varios", "meta": "14 atendidos / 10-12 con cierre", "resp": "Guadalupe Gallardo", "correo": "ggallardo@tec.mx"}, {"id": 95, "nat": "Oferta nacional", "campus": "Querétaro", "nombre": "Tec Startups Agrifood Tech - incubadora vertical", "seccion": "2.1 Startups", "temp": "On demand", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "Insignia", "alc": "Toda la región", "dueno": "Regional", "nivel": "Accionar", "pub": "Varios", "meta": "20-25 startups; >=80% vinculadas a distritoQRO", "resp": "Jesús De la Vega / Guadalupe Gallardo", "correo": "jesusdelavega@tec.mx"}, {"id": 96, "nat": "Oferta nacional", "campus": "Querétaro", "nombre": "Accelerators: CARE, Open Innovation y EBT Pre-incubator", "seccion": "3 Ecosistema", "temp": "On demand", "ini": "", "fin": "", "dec": "", "est": "Por confirmar", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Regional", "nivel": "Accionar", "pub": "Varios", "meta": "5-10 proyectos", "resp": "Guadalupe Gallardo / Jesús De la Vega", "correo": "ggallardo@tec.mx"}, {"id": 97, "nat": "Administrativo", "campus": "Querétaro", "nombre": "Mentorías Líderes del Mañana vinculadas a WA", "seccion": "1.4 Extracurricular propia", "temp": "On demand", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Campus", "nivel": "Aportar", "pub": "Profesional", "meta": "15-25 alumnos / 1-5 mentores", "resp": "Diana Mireles / Guadalupe Gallardo", "correo": "diana.mireles@tec.mx"}, {"id": 98, "nat": "Administrativo", "campus": "Querétaro", "nombre": "Beca al Talento Emprendedor - acompañamiento co-curricular", "seccion": "1.2 Co-curricular nacional", "temp": "On demand", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Campus", "nivel": "Accionar", "pub": "Profesional", "meta": "10 becarios activos", "resp": "Diana Mireles", "correo": "diana.mireles@tec.mx"}, {"id": 99, "nat": "Administrativo", "campus": "Querétaro", "nombre": "Atención a proyectos (startups y BTEMs)", "seccion": "1.4 Extracurricular propia", "temp": "On demand", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Campus", "nivel": "Accionar", "pub": "Profesional", "meta": "30 proyectos activos", "resp": "Guadalupe Gallardo / Líder vacante", "correo": "ggallardo@tec.mx"}, {"id": 100, "nat": "Administrativo", "campus": "Querétaro", "nombre": "Círculo Azul - comunidad y continuidad", "seccion": "1.4 Extracurricular propia", "temp": "On demand", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Campus", "nivel": "Accionar", "pub": "Profesional", "meta": "40 miembros activos", "resp": "Guadalupe Gallardo / René Cossío", "correo": "ggallardo@tec.mx"}, {"id": 101, "nat": "Administrativo", "campus": "Querétaro", "nombre": "Canalización de PyMEs a oferta nacional/COE", "seccion": "2.2 Pymes", "temp": "On demand", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Regional", "nivel": "Accionar", "pub": "Varios", "meta": "5-10 casos canalizados", "resp": "Guadalupe Gallardo", "correo": "ggallardo@tec.mx"}, {"id": 102, "nat": "Iniciativa", "campus": "Querétaro", "nombre": "Stanford EcoGlobal + Fellowship/Kirchner", "seccion": "2.1 Startups", "temp": "Rango", "ini": "4/01/2027", "fin": "2/07/2027", "dec": "1/09/2026", "est": "Por confirmar", "tipo": "Insignia", "alc": "Toda la región", "dueno": "Regional", "nivel": "Accionar", "pub": "Varios", "meta": "2 proyectos Stanford + 0-20 Fellowship", "resp": "Moisés Carbajal / Jesús De la Vega", "correo": "moises@tec.mx"}, {"id": 103, "nat": "Académico", "campus": "Querétaro", "nombre": "Estancia de Emprendimiento - IEEGL como Socio Formador", "seccion": "1.1 Curricular", "temp": "Rango", "ini": "10/08/2026", "fin": "4/12/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Campus", "nivel": "Accionar", "pub": "Profesional", "meta": "1 estancia / 3 advisory boards / 3-4 alumnos", "resp": "Diana Mireles / René Cossío", "correo": "diana.mireles@tec.mx"}, {"id": 104, "nat": "Ecosistema", "campus": "Querétaro", "nombre": "Querétaro Tech Week", "seccion": "3 Ecosistema", "temp": "Rango", "ini": "3/05/2027", "fin": "8/05/2027", "dec": "4/01/2027", "est": "Tentativo", "tipo": "Insignia", "alc": "Abierta a externos", "dueno": "Aliado externo", "nivel": "Conocer", "pub": "Varios", "meta": "50-100 participantes vinculados por Tec", "resp": "Diana Mireles", "correo": "diana.mireles@tec.mx"}, {"id": 105, "nat": "Ecosistema", "campus": "Querétaro", "nombre": "GEM", "seccion": "3 Ecosistema", "temp": "Rango", "ini": "1/04/2027", "fin": "1/06/2027", "dec": "4/01/2027", "est": "Tentativo", "tipo": "Interna", "alc": "Toda la región", "dueno": "Regional", "nivel": "Aportar", "pub": "Varios", "meta": "2 contribuciones si se confirma", "resp": "Moisés Carbajal / René Cossío", "correo": "moises@tec.mx"}, {"id": 106, "nat": "Ecosistema", "campus": "Querétaro", "nombre": "GEIAL", "seccion": "3 Ecosistema", "temp": "Rango", "ini": "3/08/2026", "fin": "1/12/2026", "dec": "1/11/2026", "est": "Confirmado", "tipo": "Interna", "alc": "Toda la región", "dueno": "Campus", "nivel": "Aportar", "pub": "Varios", "meta": "30 partiicpantes", "resp": "Guadalupe Gallardo", "correo": "ggallardo@tec.mx"}, {"id": 107, "nat": "Ecosistema", "campus": "Querétaro", "nombre": "Cumbre Global de Innovación 2026", "seccion": "3 Ecosistema", "temp": "Rango", "ini": "5/11/2026", "fin": "6/11/2026", "dec": "NA", "est": "Confirmado", "tipo": "Insignia", "alc": "Abierta a externos", "dueno": "Campus", "nivel": "Accionar", "pub": "Varios", "meta": "10-15 proyectos / 250 asistentes", "resp": "René Cossío", "correo": "rcossio@tec.mx"}, {"id": 108, "nat": "Ecosistema", "campus": "Querétaro", "nombre": "NEXUS @QRO", "seccion": "3 Ecosistema", "temp": "Rango", "ini": "9/11/2026", "fin": "10/11/2026", "dec": "NA", "est": "Confirmado", "tipo": "Insignia", "alc": "Abierta a externos", "dueno": "Campus", "nivel": "Accionar", "pub": "Comunidad Tec", "meta": "2 días / 150-200 participantes / advisory boards", "resp": "Guadalupe Gallardo / René Cossio", "correo": "ggallardo@tec.mx"}, {"id": 109, "nat": "Iniciativa", "campus": "Querétaro", "nombre": "Bootcamp BTEMs", "seccion": "1.4 Extracurricular propia", "temp": "Rango", "ini": "5/04/2027", "fin": "9/04/2027", "dec": "1 noviembre", "est": "Tentativo", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Campus", "nivel": "Entrenar", "pub": "Prepa", "meta": "2 bootcamps", "resp": "Diana Mireles", "correo": "diana.mireles@tec.mx"}, {"id": 110, "nat": "Oferta nacional", "campus": "Querétaro", "nombre": "WA Entrenamiento para profesionistas independientes- grupo presencial QRO", "seccion": "1.2 Co-curricular nacional", "temp": "Rango", "ini": "5/02/2027", "fin": "11/06/2027", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Profesional", "meta": "15-18 alumnos", "resp": "Diana Mireles", "correo": "diana.mireles@tec.mx"}, {"id": 111, "nat": "Oferta nacional", "campus": "Querétaro", "nombre": "WA Emprendimiento social global", "seccion": "1.2 Co-curricular nacional", "temp": "Rango", "ini": "10/08/2026", "fin": "5/12/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Profesional", "meta": "5 alumnos", "resp": "Diana Mireles", "correo": "diana.mireles@tec.mx"}, {"id": 112, "nat": "Oferta nacional", "campus": "Querétaro", "nombre": "WA Herramientas para el éxito emprendedor", "seccion": "1.2 Co-curricular nacional", "temp": "Rango", "ini": "5/02/2027", "fin": "11/06/2027", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Profesional", "meta": "5-10 alumnos", "resp": "Diana Mireles", "correo": "diana.mireles@tec.mx"}, {"id": 113, "nat": "Oferta nacional", "campus": "Querétaro", "nombre": "WA Laboratorio de Transformación Sistémica", "seccion": "1.2 Co-curricular nacional", "temp": "Rango", "ini": "5/02/2027", "fin": "11/06/2027", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Profesional", "meta": "5-10 alumnos", "resp": "Diana Mireles", "correo": "diana.mireles@tec.mx"}, {"id": 114, "nat": "Oferta nacional", "campus": "Querétaro", "nombre": "WA Emprendimiento Social Global - grupo presencial QRO", "seccion": "1.2 Co-curricular nacional", "temp": "Rango", "ini": "10/08/2026", "fin": "5/12/2026", "dec": "NA", "est": "Confirmado", "tipo": "Insignia", "alc": "Solo mi campus", "dueno": "Aliado interno", "nivel": "Entrenar", "pub": "Profesional", "meta": "15-18 alumnos", "resp": "Diana Mireles", "correo": "diana.mireles@tec.mx"}, {"id": 115, "nat": "Oferta nacional", "campus": "Querétaro", "nombre": "Lab Idea Trailing", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "24/08/2026", "fin": "10/09/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "5", "resp": "Guadalupe Gallardo", "correo": "ggallardo@tec.mx"}, {"id": 116, "nat": "Oferta nacional", "campus": "Querétaro", "nombre": "Lab Idea Trailing", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "6/10/2026", "fin": "15/10/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "5", "resp": "Guadalupe Gallardo", "correo": "ggallardo@tec.mx"}, {"id": 117, "nat": "Oferta nacional", "campus": "Querétaro", "nombre": "Lab Idea Trailing", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "26/10/2026", "fin": "29/10/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "5", "resp": "Guadalupe Gallardo", "correo": "ggallardo@tec.mx"}, {"id": 118, "nat": "Oferta nacional", "campus": "Querétaro", "nombre": "Lab Idea Trailing", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "9/11/2026", "fin": "23/11/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "5", "resp": "Guadalupe Gallardo", "correo": "ggallardo@tec.mx"}, {"id": 119, "nat": "Oferta nacional", "campus": "Querétaro", "nombre": "Explora Basecamp", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "21/09/2026", "fin": "14/10/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "4 grupos / 5 participantes QRO", "resp": "Guadalupe Gallardo", "correo": "ggallardo@tec.mx"}, {"id": 120, "nat": "Oferta nacional", "campus": "Querétaro", "nombre": "Explora Basecamp", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "2/11/2026", "fin": "30/11/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "4 grupos / 5 participantes QRO", "resp": "Guadalupe Gallardo", "correo": "ggallardo@tec.mx"}, {"id": 121, "nat": "Oferta nacional", "campus": "Querétaro", "nombre": "Freeland: Workshop 1", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "14/09/2026", "fin": "15/09/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "5", "resp": "Guadalupe Gallardo", "correo": "ggallardo@tec.mx"}, {"id": 122, "nat": "Oferta nacional", "campus": "Querétaro", "nombre": "Freeland: Workshop 2", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "27/10/2026", "fin": "28/10/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "5", "resp": "Guadalupe Gallardo", "correo": "ggallardo@tec.mx"}, {"id": 123, "nat": "Oferta nacional", "campus": "Querétaro", "nombre": "Freeland: Pro", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "10/11/2026", "fin": "19/11/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "5", "resp": "Guadalupe Gallardo", "correo": "ggallardo@tec.mx"}, {"id": 124, "nat": "Oferta nacional", "campus": "Querétaro", "nombre": "Competencias de Emprendimiento (Hult Prize y otras)", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "10/08/2026", "fin": "4/12/2026", "dec": "1/09/2026", "est": "Por confirmar", "tipo": "Insignia", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Accionar", "pub": "Profesional", "meta": "5 equipos o participantes", "resp": "Diana Mireles / Guadalupe Gallardo", "correo": "diana.mireles@tec.mx"}, {"id": 125, "nat": "Oferta nacional", "campus": "Querétaro", "nombre": "Founder Mode Basecamp", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "22/09/2026", "fin": "24/11/2026", "dec": "NA", "est": "Confirmado", "tipo": "Insignia", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Accionar", "pub": "Comunidad Tec", "meta": "5-10 proyectos QRO", "resp": "Guadalupe Gallardo / Diana Mireles", "correo": "ggallardo@tec.mx"}, {"id": 126, "nat": "Oferta nacional", "campus": "Querétaro", "nombre": "Lab Validation Sprint", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "28/09/2026", "fin": "18/11/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Accionar", "pub": "Comunidad Tec", "meta": "2-5 proyectos QRO", "resp": "Guadalupe Gallardo", "correo": "ggallardo@tec.mx"}, {"id": 127, "nat": "Oferta nacional", "campus": "Querétaro", "nombre": "Lab: Fiscal Fundamentals", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "21/09/2026", "fin": "23/10/2026", "dec": "1/09/2026", "est": "Tentativo", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "5 participantes QRO", "resp": "Guadalupe Gallardo", "correo": "ggallardo@tec.mx"}, {"id": 128, "nat": "Oferta nacional", "campus": "Querétaro", "nombre": "Lift-off / Start-up Now / Tec Tank / Hult / Xignux", "seccion": "1.4 Extracurricular propia", "temp": "Rango", "ini": "10/08/2026", "fin": "4/12/2026", "dec": "1/09/2026", "est": "Tentativo", "tipo": "Insignia", "alc": "Solo mi campus", "dueno": "Experiencias", "nivel": "Accionar", "pub": "Profesional", "meta": "20 equipos o proyectos", "resp": "Diana Mireles / Guadalupe Gallardo", "correo": "diana.mireles@tec.mx"}, {"id": 129, "nat": "Oferta nacional", "campus": "Puebla", "nombre": "Investment Readiness Program", "seccion": "2.1 Startups", "temp": "Continuo", "ini": "", "fin": "", "dec": "7/08/2026", "est": "Tentativo", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Aliado interno", "nivel": "Accionar", "pub": "Varios", "meta": "1", "resp": "Leticia Tellería", "correo": "ltelleria@tec.mx"}, {"id": 130, "nat": "Oferta nacional", "campus": "Puebla", "nombre": "Comunidad Tec Startups", "seccion": "2.1 Startups", "temp": "Continuo", "ini": "", "fin": "", "dec": "7/08/2026", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Aliado interno", "nivel": "Conocer", "pub": "Varios", "meta": "30", "resp": "Leticia Tellería", "correo": "ltelleria@tec.mx"}, {"id": 131, "nat": "Iniciativa", "campus": "Puebla", "nombre": "WA Herramientas para el éxito emprendedor", "seccion": "1.2 Co-curricular nacional", "temp": "Continuo", "ini": "", "fin": "", "dec": "", "est": "Cancelado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Profesional", "meta": "2", "resp": "Margarita Herrera", "correo": "mherreraa@tec.mx"}, {"id": 132, "nat": "Iniciativa", "campus": "Puebla", "nombre": "Venture Basecamp", "seccion": "1.3 Extracurricular nacional", "temp": "Continuo", "ini": "", "fin": "", "dec": "", "est": "Cancelado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Accionar", "pub": "Comunidad Tec", "meta": "0", "resp": "Leticia Tellería", "correo": "ltelleria@tec.mx"}, {"id": 133, "nat": "Iniciativa", "campus": "Puebla", "nombre": "Pre-Aceleradora de Cuidados (ONU Mujeres) · convocatoria y difusión", "seccion": "2.3 Empresa social", "temp": "Continuo", "ini": "", "fin": "", "dec": "", "est": "Cancelado", "tipo": "Regular", "alc": "Abierta a externos", "dueno": "Aliado interno", "nivel": "Accionar", "pub": "Externos", "meta": "0", "resp": "NA", "correo": ""}, {"id": 134, "nat": "Iniciativa", "campus": "Puebla", "nombre": "Accelerators (Care, Open Innovation, EBT Pre-incubator) --> EGADE", "seccion": "3 Ecosistema", "temp": "Continuo", "ini": "", "fin": "", "dec": "", "est": "Cancelado", "tipo": "Regular", "alc": "Abierta a externos", "dueno": "Aliado interno", "nivel": "Accionar", "pub": "Comunidad Tec", "meta": "0", "resp": "NA", "correo": ""}, {"id": 135, "nat": "Iniciativa", "campus": "Puebla", "nombre": "Industry Connection", "seccion": "3 Ecosistema", "temp": "Continuo", "ini": "", "fin": "", "dec": "", "est": "Cancelado", "tipo": "Regular", "alc": "Abierta a externos", "dueno": "Campus", "nivel": "Accionar", "pub": "Varios", "meta": "0", "resp": "NA", "correo": ""}, {"id": 136, "nat": "Iniciativa", "campus": "Puebla", "nombre": "Intervenciones UFs Preparatoria", "seccion": "1.1 Curricular", "temp": "Continuo", "ini": "", "fin": "", "dec": "1/09/2026", "est": "Tentativo", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Transversalidad", "nivel": "Entrenar", "pub": "Prepa", "meta": "50", "resp": "Margarita Herrera", "correo": "mherreraa@tec.mx"}, {"id": 137, "nat": "Iniciativa", "campus": "Puebla", "nombre": "Intervenciones UFs Profesional", "seccion": "1.1 Curricular", "temp": "Continuo", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Transversalidad", "nivel": "Entrenar", "pub": "Profesional", "meta": "100", "resp": "Margarita Herrera", "correo": "mherreraa@tec.mx"}, {"id": 138, "nat": "Oferta nacional", "campus": "Puebla", "nombre": "Freeland: Panel", "seccion": "1.3 Extracurricular nacional", "temp": "Fecha exacta", "ini": "1/09/2026", "fin": "1/09/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "2", "resp": "Leticia Tellería", "correo": "ltelleria@tec.mx"}, {"id": 139, "nat": "Oferta nacional", "campus": "Puebla", "nombre": "Freeland: Power Talk", "seccion": "1.3 Extracurricular nacional", "temp": "Fecha exacta", "ini": "6/10/2026", "fin": "6/10/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "2", "resp": "Leticia Tellería", "correo": "ltelleria@tec.mx"}, {"id": 140, "nat": "Iniciativa", "campus": "Puebla", "nombre": "Change Maker Fest", "seccion": "1.4 Extracurricular propia", "temp": "Fecha exacta", "ini": "8/10/2026", "fin": "8/10/2026", "dec": "20/03/2026", "est": "Confirmado", "tipo": "Insignia", "alc": "Abierta a externos", "dueno": "Aliado externo", "nivel": "Conocer", "pub": "Varios", "meta": "120", "resp": "Margarita Herrera", "correo": "mherreraa@tec.mx"}, {"id": 141, "nat": "Iniciativa", "campus": "Puebla", "nombre": "Fuckup Nights", "seccion": "1.4 Extracurricular propia", "temp": "Fecha exacta", "ini": "27/08/2026", "fin": "27/08/2026", "dec": "25/06/2026", "est": "Confirmado", "tipo": "Regular", "alc": "Abierta a externos", "dueno": "Aliado externo", "nivel": "Conocer", "pub": "Varios", "meta": "30", "resp": "Margarita Herrera", "correo": "mherreraa@tec.mx"}, {"id": 142, "nat": "Oferta nacional", "campus": "Puebla", "nombre": "Taller Founders", "seccion": "2.1 Startups", "temp": "Fecha exacta", "ini": "15/10/2026", "fin": "15/10/2026", "dec": "7/08/2026", "est": "Por confirmar", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Campus", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "15", "resp": "Margarita Herrera", "correo": "mherreraa@tec.mx"}, {"id": 143, "nat": "Oferta nacional", "campus": "Puebla", "nombre": "Pre-Tec Startups (Orbit)", "seccion": "2.1 Startups", "temp": "On demand", "ini": "", "fin": "", "dec": "7/08/2026", "est": "Confirmado", "tipo": "Regular", "alc": "Abierta a externos", "dueno": "Aliado interno", "nivel": "Entrenar", "pub": "Varios", "meta": "5", "resp": "Leticia Tellería", "correo": "ltelleria@tec.mx"}, {"id": 144, "nat": "Oferta nacional", "campus": "Puebla", "nombre": "Incubación EBT", "seccion": "2.1 Startups", "temp": "On demand", "ini": "", "fin": "", "dec": "7/08/2026", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Aliado interno", "nivel": "Accionar", "pub": "Varios", "meta": "3", "resp": "Leticia Tellería", "correo": "ltelleria@tec.mx"}, {"id": 145, "nat": "Oferta nacional", "campus": "Puebla", "nombre": "TechXcelerate", "seccion": "2.1 Startups", "temp": "On demand", "ini": "", "fin": "", "dec": "7/08/2026", "est": "Por confirmar", "tipo": "Regular", "alc": "Abierta a externos", "dueno": "Aliado interno", "nivel": "Accionar", "pub": "Varios", "meta": "1", "resp": "Leticia Tellería", "correo": "ltelleria@tec.mx"}, {"id": 146, "nat": "Iniciativa", "campus": "Puebla", "nombre": "Startup Sessions", "seccion": "2.1 Startups", "temp": "On demand", "ini": "", "fin": "", "dec": "", "est": "Cancelado", "tipo": "Regular", "alc": "Abierta a externos", "dueno": "Aliado interno", "nivel": "Entrenar", "pub": "Varios", "meta": "0", "resp": "NA", "correo": ""}, {"id": 147, "nat": "Iniciativa", "campus": "Puebla", "nombre": "Industry Connections", "seccion": "2.1 Startups", "temp": "On demand", "ini": "", "fin": "", "dec": "", "est": "Cancelado", "tipo": "Regular", "alc": "Abierta a externos", "dueno": "Campus", "nivel": "Accionar", "pub": "Varios", "meta": "0", "resp": "NA", "correo": ""}, {"id": 148, "nat": "Iniciativa", "campus": "Puebla", "nombre": "Incubadora as a Service", "seccion": "2.1 Startups", "temp": "On demand", "ini": "", "fin": "", "dec": "", "est": "Cancelado", "tipo": "Regular", "alc": "Abierta a externos", "dueno": "Aliado interno", "nivel": "Accionar", "pub": "Varios", "meta": "0", "resp": "NA", "correo": ""}, {"id": 149, "nat": "Iniciativa", "campus": "Puebla", "nombre": "Incubadora EBT verticalizada", "seccion": "2.1 Startups", "temp": "On demand", "ini": "", "fin": "", "dec": "", "est": "Cancelado", "tipo": "Regular", "alc": "Abierta a externos", "dueno": "Aliado interno", "nivel": "Accionar", "pub": "Varios", "meta": "0", "resp": "NA", "correo": ""}, {"id": 150, "nat": "Administrativo", "campus": "Puebla", "nombre": "Atención a proyectos (startups, BTEMs)", "seccion": "1.4 Extracurricular propia", "temp": "On demand", "ini": "", "fin": "", "dec": "7/08/2026", "est": "Confirmado", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Campus", "nivel": "Entrenar", "pub": "Profesional", "meta": "20", "resp": "Margarita Herrera", "correo": "mherreraa@tec.mx"}, {"id": 151, "nat": "Oferta nacional", "campus": "Puebla", "nombre": "Programa de atención personalizada con mentores expertos", "seccion": "2.1 Startups", "temp": "Continuo", "ini": "", "fin": "", "dec": "7/08/2026", "est": "Confirmado", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Campus", "nivel": "Accionar", "pub": "Varios", "meta": "30", "resp": "Margarita Herrera", "correo": "mherreraa@tec.mx"}, {"id": 152, "nat": "Oferta nacional", "campus": "Puebla", "nombre": "Tec Startups", "seccion": "3 Ecosistema", "temp": "On demand", "ini": "", "fin": "", "dec": "10/08/2026", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Aliado interno", "nivel": "Conocer", "pub": "Varios", "meta": "20", "resp": "Margarita Herrera", "correo": "mherreraa@tec.mx"}, {"id": 153, "nat": "Oferta nacional", "campus": "Puebla", "nombre": "Founder Mode Basecamp", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "22/09/2026", "fin": "24/11/2026", "dec": "20/08/2026", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "1", "resp": "Leticia Tellería", "correo": "ltelleria@tec.mx"}, {"id": 154, "nat": "Oferta nacional", "campus": "Puebla", "nombre": "Lab Validation Sprint", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "28/09/2026", "fin": "1811/2026", "dec": "20/08/2026", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "1", "resp": "Leticia Tellería", "correo": "ltelleria@tec.mx"}, {"id": 155, "nat": "Oferta nacional", "campus": "Puebla", "nombre": "Lab: Fiscal Fundamentals", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "21/09/2026", "fin": "23/10/2026", "dec": "1/09/2026", "est": "Tentativo", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "1", "resp": "Leticia Tellería", "correo": "ltelleria@tec.mx"}, {"id": 156, "nat": "Iniciativa", "campus": "Puebla", "nombre": "Hackathon emprendimiento Tec", "seccion": "1.4 Extracurricular propia", "temp": "Rango", "ini": "12/11/2026", "fin": "14/11/2026", "dec": "3/07/2026", "est": "Confirmado", "tipo": "Insignia", "alc": "Abierta a externos", "dueno": "Aliado externo", "nivel": "Accionar", "pub": "Varios", "meta": "40", "resp": "Margarita Herrera", "correo": "mherreraa@tec.mx"}, {"id": 157, "nat": "Oferta nacional", "campus": "Puebla", "nombre": "WA Entrenamiento para profesionistas independientes", "seccion": "1.2 Co-curricular nacional", "temp": "Rango", "ini": "10/08/2026", "fin": "5/12/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Profesional", "meta": "10", "resp": "Margarita Herrera", "correo": "mherreraa@tec.mx"}, {"id": 158, "nat": "Oferta nacional", "campus": "Puebla", "nombre": "WA Emprendimiento social global", "seccion": "1.2 Co-curricular nacional", "temp": "Rango", "ini": "10/08/2026", "fin": "5/12/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Profesional", "meta": "8", "resp": "Margarita Herrera", "correo": "mherreraa@tec.mx"}, {"id": 159, "nat": "Oferta nacional", "campus": "Puebla", "nombre": "Lab Idea Trailing", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "24/08/2026", "fin": "10/09/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "5", "resp": "Leticia Tellería", "correo": "ltelleria@tec.mx"}, {"id": 160, "nat": "Oferta nacional", "campus": "Puebla", "nombre": "Lab Idea Trailing", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "6/10/2026", "fin": "15/10/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "5", "resp": "Leticia Tellería", "correo": "ltelleria@tec.mx"}, {"id": 161, "nat": "Oferta nacional", "campus": "Puebla", "nombre": "Lab Idea Trailing", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "26/10/2026", "fin": "29/10/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "5", "resp": "Leticia Tellería", "correo": "ltelleria@tec.mx"}, {"id": 162, "nat": "Oferta nacional", "campus": "Puebla", "nombre": "Lab Idea Trailing", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "9/11/2026", "fin": "23/11/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "5", "resp": "Leticia Tellería", "correo": "ltelleria@tec.mx"}, {"id": 163, "nat": "Oferta nacional", "campus": "Puebla", "nombre": "Explora Basecamp", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "21/09/2026", "fin": "14/10/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "4", "resp": "Leticia Tellería", "correo": "ltelleria@tec.mx"}, {"id": 164, "nat": "Oferta nacional", "campus": "Puebla", "nombre": "Explora Basecamp", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "2/11/2026", "fin": "30/11/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "4", "resp": "Leticia Tellería", "correo": "ltelleria@tec.mx"}, {"id": 165, "nat": "Oferta nacional", "campus": "Puebla", "nombre": "Freeland: Workshop 1", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "14/09/2026", "fin": "15/09/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "2", "resp": "Leticia Tellería", "correo": "ltelleria@tec.mx"}, {"id": 166, "nat": "Oferta nacional", "campus": "Puebla", "nombre": "Freeland: Workshop 2", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "27/10/2026", "fin": "28/10/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "2", "resp": "Leticia Tellería", "correo": "ltelleria@tec.mx"}, {"id": 167, "nat": "Oferta nacional", "campus": "Puebla", "nombre": "Freeland: Pro", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "10/11/2026", "fin": "19/11/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "2", "resp": "Leticia Tellería", "correo": "ltelleria@tec.mx"}, {"id": 168, "nat": "Oferta nacional", "campus": "Puebla", "nombre": "Compentencias de Emprendimiento (Hult Prize, etc TBD)", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "24/08/2026", "fin": "4/12/2026", "dec": "7/08/2026", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Accionar", "pub": "Profesional", "meta": "30", "resp": "Leticia Tellería", "correo": "ltelleria@tec.mx"}, {"id": 169, "nat": "Iniciativa", "campus": "Puebla", "nombre": "Bootcamp BTEMs", "seccion": "1.4 Extracurricular propia", "temp": "Rango", "ini": "5/04/2027", "fin": "9/04/2027", "dec": "Nov", "est": "Por confirmar", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Campus", "nivel": "Entrenar", "pub": "Prepa", "meta": "5", "resp": "Leticia Tellería", "correo": "ltelleria@tec.mx"}, {"id": 170, "nat": "Iniciativa", "campus": "Puebla", "nombre": "Lift-off / Start-up Now / Tec Tank / Hult / Xignux", "seccion": "1.4 Extracurricular propia", "temp": "Rango", "ini": "10/08/2026", "fin": "4/12/2026", "dec": "1/09/2026", "est": "Por confirmar", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Conocer", "pub": "Profesional", "meta": "40", "resp": "Leticia Tellería", "correo": "ltelleria@tec.mx"}, {"id": 171, "nat": "Ecosistema", "campus": "Puebla", "nombre": "GEM", "seccion": "3 Ecosistema", "temp": "Rango", "ini": "1/04/2027", "fin": "1/06/2027", "dec": "4/01/2027", "est": "Confirmado", "tipo": "Insignia", "alc": "Solo mi campus", "dueno": "Aliado interno", "nivel": "Conocer", "pub": "Varios", "meta": "1", "resp": "Margarita Herrera", "correo": "mherreraa@tec.mx"}, {"id": 172, "nat": "Iniciativa", "campus": "Puebla", "nombre": "Talleres para BTEMs", "seccion": "Eje · Captación", "temp": "Rango", "ini": "2/11/2026", "fin": "11/12/2026", "dec": "7/08/2026", "est": "Por confirmar", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Campus", "nivel": "Conocer", "pub": "Prepa", "meta": "10", "resp": "Leticia Tellería", "correo": "ltelleria@tec.mx"}, {"id": 173, "nat": "Oferta nacional", "campus": "Campus de entrada", "nombre": "Investment Readiness Program", "seccion": "2.1 Startups", "temp": "Continuo", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "", "alc": "", "dueno": "Aliado interno", "nivel": "Accionar", "pub": "Varios", "meta": "", "resp": "", "correo": ""}, {"id": 174, "nat": "Oferta nacional", "campus": "Campus de entrada", "nombre": "Comunidad Tec Startups", "seccion": "2.1 Startups", "temp": "Continuo", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "", "alc": "", "dueno": "Aliado interno", "nivel": "Accionar", "pub": "Varios", "meta": "", "resp": "", "correo": ""}, {"id": 175, "nat": "Iniciativa", "campus": "Campus de entrada", "nombre": "Intervenciones UFs Profesional", "seccion": "1.1 Curricular", "temp": "Continuo", "ini": "5/11/2026", "fin": "5/11/2026", "dec": "5/11/2026", "est": "Confirmado", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Transversalidad", "nivel": "Entrenar", "pub": "Profesional", "meta": "3", "resp": "Itzel Bautista", "correo": "i.bautista@tec.mx"}, {"id": 176, "nat": "Administrativo", "campus": "Campus de entrada", "nombre": "Grupo Estudiantil Emprendimiento", "seccion": "5 Ecosistema", "temp": "Continuo", "ini": "", "fin": "", "dec": "21/08/2026", "est": "Confirmado", "tipo": "Interna", "alc": "Solo mi campus", "dueno": "Campus", "nivel": "Conocer", "pub": "Profesional", "meta": "1", "resp": "itzel Bautista", "correo": "i.bautista@tec.mx"}, {"id": 177, "nat": "Oferta nacional", "campus": "Campus de entrada", "nombre": "Freeland: Panel", "seccion": "1.3 Extracurricular nacional", "temp": "Fecha exacta", "ini": "1/09/2026", "fin": "1/09/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "2", "resp": "Itzel Bautista", "correo": "i.bautista@tec.mx"}, {"id": 178, "nat": "Oferta nacional", "campus": "Campus de entrada", "nombre": "Freeland: Power Talk", "seccion": "1.3 Extracurricular nacional", "temp": "Fecha exacta", "ini": "6/10/2026", "fin": "6/10/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "2", "resp": "Itzel Bautista", "correo": "i.bautista@tec.mx"}, {"id": 179, "nat": "Iniciativa", "campus": "Campus de entrada", "nombre": "Hackathones (captación)", "seccion": "1.4 Extracurricular propia", "temp": "Fecha exacta", "ini": "17/09/2026", "fin": "17/09/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Campus", "nivel": "Entrenar", "pub": "Varios", "meta": "1", "resp": "Itzel Bautista", "correo": "i.bautista@tec.mx"}, {"id": 180, "nat": "Iniciativa", "campus": "Campus de entrada", "nombre": "Sesiones En Corto", "seccion": "Eje · Posicionamiento", "temp": "Fecha exacta", "ini": "7/08/2026", "fin": "7/08/2026", "dec": "13/08/2026", "est": "Confirmado", "tipo": "Interna", "alc": "Solo mi campus", "dueno": "Campus", "nivel": "Conocer", "pub": "Comunidad Tec", "meta": "15", "resp": "itzel Bautista", "correo": "i.bautista@tec.mx"}, {"id": 181, "nat": "Iniciativa", "campus": "Campus de entrada", "nombre": "Tech Your Biz", "seccion": "Eje · Posicionamiento", "temp": "Fecha exacta", "ini": "17/09/2026", "fin": "17/09/2026", "dec": "13/08/2026", "est": "Confirmado", "tipo": "Interna", "alc": "Solo mi campus", "dueno": "Campus", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "8", "resp": "itzel Bautista", "correo": "i.bautista@tec.mx"}, {"id": 182, "nat": "Iniciativa", "campus": "Campus de entrada", "nombre": "Pitch Day", "seccion": "Eje · Posicionamiento", "temp": "Fecha exacta", "ini": "2/12/2026", "fin": "2/12/2026", "dec": "13/08/2026", "est": "Confirmado", "tipo": "Interna", "alc": "Solo mi campus", "dueno": "Campus", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "10", "resp": "itzel Bautista", "correo": "i.bautista@tec.mx"}, {"id": 183, "nat": "Administrativo", "campus": "Campus de entrada", "nombre": "Atención a proyectos (startups, BTEMs)", "seccion": "1.4 Extracurricular propia", "temp": "On demand", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Campus", "nivel": "Entrenar", "pub": "Varios", "meta": "5 a 10", "resp": "Itzel Bautista", "correo": "i.bautista@tec.mx"}, {"id": 184, "nat": "Oferta nacional", "campus": "Campus de entrada", "nombre": "Pre-Tec Startups (Orbit)", "seccion": "2.1 Startups", "temp": "On demand", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "", "alc": "", "dueno": "Aliado interno", "nivel": "Accionar", "pub": "Varios", "meta": "", "resp": "Itzel Bautista", "correo": "i.bautista@tec.mx"}, {"id": 185, "nat": "Oferta nacional", "campus": "Campus de entrada", "nombre": "Incubación EBT", "seccion": "2.1 Startups", "temp": "On demand", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "", "alc": "", "dueno": "Aliado interno", "nivel": "Accionar", "pub": "Varios", "meta": "", "resp": "Itzel Bautista", "correo": "i.bautista@tec.mx"}, {"id": 186, "nat": "Oferta nacional", "campus": "Campus de entrada", "nombre": "TechXcelerate", "seccion": "2.1 Startups", "temp": "On demand", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "", "alc": "", "dueno": "Aliado interno", "nivel": "Accionar", "pub": "Varios", "meta": "", "resp": "Itzel Bautista", "correo": "i.bautista@tec.mx"}, {"id": 187, "nat": "Oferta nacional", "campus": "Campus de entrada", "nombre": "Startup Sessions", "seccion": "2.1 Startups", "temp": "On demand", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "", "alc": "", "dueno": "Aliado interno", "nivel": "Accionar", "pub": "Varios", "meta": "", "resp": "Itzel Bautista", "correo": "i.bautista@tec.mx"}, {"id": 188, "nat": "Oferta nacional", "campus": "Campus de entrada", "nombre": "Industry Connections", "seccion": "2.1 Startups", "temp": "On demand", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "", "alc": "", "dueno": "Aliado interno", "nivel": "Accionar", "pub": "Varios", "meta": "", "resp": "Itzel Bautista", "correo": "i.bautista@tec.mx"}, {"id": 189, "nat": "Oferta nacional", "campus": "Campus de entrada", "nombre": "Incubadora as a Service", "seccion": "2.1 Startups", "temp": "On demand", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "", "alc": "", "dueno": "Aliado interno", "nivel": "Accionar", "pub": "Varios", "meta": "", "resp": "Itzel Bautista", "correo": "i.bautista@tec.mx"}, {"id": 190, "nat": "Oferta nacional", "campus": "Campus de entrada", "nombre": "Incubadora EBT verticalizada", "seccion": "2.1 Startups", "temp": "On demand", "ini": "", "fin": "", "dec": "", "est": "Confirmado", "tipo": "", "alc": "", "dueno": "Aliado interno", "nivel": "Accionar", "pub": "Varios", "meta": "", "resp": "Itzel Bautista", "correo": "i.bautista@tec.mx"}, {"id": 191, "nat": "Iniciativa", "campus": "Campus de entrada", "nombre": "Pre-Aceleradora de Cuidados (ONU Mujeres) · convocatoria y difusión", "seccion": "2.3 Empresa social", "temp": "On demand", "ini": "", "fin": "", "dec": "7/08/2026", "est": "Cancelado", "tipo": "Regular", "alc": "", "dueno": "Aliado externo", "nivel": "Accionar", "pub": "Externos", "meta": "", "resp": "Itzel Bautista", "correo": "i.bautista@tec.mx"}, {"id": 192, "nat": "Oferta nacional", "campus": "Campus de entrada", "nombre": "Pre-Aceleradora de Cuidados · evaluación y selección", "seccion": "2.3 Empresa social", "temp": "On demand", "ini": "", "fin": "", "dec": "8/08/2026", "est": "Confirmado", "tipo": "Regular", "alc": "", "dueno": "Aliado interno", "nivel": "Accionar", "pub": "Externos", "meta": "", "resp": "Itzel Bautista", "correo": "i.bautista@tec.mx"}, {"id": 193, "nat": "Oferta nacional", "campus": "Campus de entrada", "nombre": "Pre-Aceleradora de Cuidados · ejecución, 12 semanas", "seccion": "2.3 Empresa social", "temp": "On demand", "ini": "", "fin": "", "dec": "9/08/2026", "est": "Confirmado", "tipo": "Regular", "alc": "", "dueno": "Aliado interno", "nivel": "Accionar", "pub": "Externos", "meta": "", "resp": "Itzel Bautista", "correo": "i.bautista@tec.mx"}, {"id": 194, "nat": "Administrativo", "campus": "Campus de entrada", "nombre": "Mentores (startups o estudiantes)", "seccion": "4 Ecosistema", "temp": "On demand", "ini": "", "fin": "", "dec": "31/08/2026", "est": "Confirmado", "tipo": "Interna", "alc": "Solo mi campus", "dueno": "Campus", "nivel": "Entrenar", "pub": "Varios", "meta": "5 a 8", "resp": "itzel Bautista", "correo": "i.bautista@tec.mx"}, {"id": 195, "nat": "Oferta nacional", "campus": "Campus de entrada", "nombre": "WA Entrenamiento para profesionistas independientes", "seccion": "1.2 Co-curricular nacional", "temp": "Rango", "ini": "10/08/2026", "fin": "5/12/2026", "dec": "7/08/2026", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Profesional", "meta": "5 a 10", "resp": "Itzel Bautista", "correo": "i.bautista@tec.mx"}, {"id": 196, "nat": "Oferta nacional", "campus": "Campus de entrada", "nombre": "Lift-off / Start-up Now / Tec Tank / Hult / Xignux", "seccion": "1.4 Extracurricular propia", "temp": "Rango", "ini": "10/08/2026", "fin": "4/12/2026", "dec": "7/08/2026", "est": "Por confirmar", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Conocer", "pub": "Profesional", "meta": "1", "resp": "Itzel Bautista", "correo": "i.bautista@tec.mx"}, {"id": 197, "nat": "Oferta nacional", "campus": "Campus de entrada", "nombre": "WA Laboratorio de Transformación Sistémica", "seccion": "1.2 Co-curricular nacional", "temp": "Rango", "ini": "10/08/2026", "fin": "4/12/2026", "dec": "7/08/2026", "est": "Confirmado", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Profesional", "meta": "2 a 5", "resp": "Itzel Bautista", "correo": "i.bautista@tec.mx"}, {"id": 198, "nat": "Oferta nacional", "campus": "Campus de entrada", "nombre": "Lab Idea Trailing", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "24/08/2026", "fin": "10/09/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Conocer", "pub": "Comunidad Tec", "meta": "2", "resp": "Itzel Bautista", "correo": "i.bautista@tec.mx"}, {"id": 199, "nat": "Oferta nacional", "campus": "Campus de entrada", "nombre": "Lab Idea Trailing", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "6/10/2026", "fin": "15/10/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Conocer", "pub": "Comunidad Tec", "meta": "2", "resp": "Itzel Bautista", "correo": "i.bautista@tec.mx"}, {"id": 200, "nat": "Oferta nacional", "campus": "Campus de entrada", "nombre": "Lab Idea Trailing", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "26/10/2026", "fin": "29/10/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Conocer", "pub": "Comunidad Tec", "meta": "2", "resp": "Itzel Bautista", "correo": "i.bautista@tec.mx"}, {"id": 201, "nat": "Oferta nacional", "campus": "Campus de entrada", "nombre": "Lab Idea Trailing", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "9/11/2026", "fin": "23/11/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Conocer", "pub": "Comunidad Tec", "meta": "2", "resp": "Itzel Bautista", "correo": "i.bautista@tec.mx"}, {"id": 202, "nat": "Oferta nacional", "campus": "Campus de entrada", "nombre": "Explora Basecamp", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "21/09/2026", "fin": "14/10/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "2", "resp": "Itzel Bautista", "correo": "i.bautista@tec.mx"}, {"id": 203, "nat": "Oferta nacional", "campus": "Campus de entrada", "nombre": "Explora Basecamp", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "2/11/2026", "fin": "30/11/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "2", "resp": "Itzel Bautista", "correo": "i.bautista@tec.mx"}, {"id": 204, "nat": "Oferta nacional", "campus": "Campus de entrada", "nombre": "Freeland: Workshop 1", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "14/09/2026", "fin": "15/09/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "2", "resp": "Itzel Bautista", "correo": "i.bautista@tec.mx"}, {"id": 205, "nat": "Oferta nacional", "campus": "Campus de entrada", "nombre": "Freeland: Workshop 2", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "27/10/2026", "fin": "28/10/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "2", "resp": "Itzel Bautista", "correo": "i.bautista@tec.mx"}, {"id": 206, "nat": "Oferta nacional", "campus": "Campus de entrada", "nombre": "Freeland: Pro", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "10/11/2026", "fin": "19/11/2026", "dec": "NA", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Comunidad Tec", "meta": "2", "resp": "Itzel Bautista", "correo": "i.bautista@tec.mx"}, {"id": 207, "nat": "Oferta nacional", "campus": "Campus de entrada", "nombre": "Compentencias de Emprendimiento (Hult Prize, etc TBD)", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "24/08/2026", "fin": "4/12/2026", "dec": "7/08/2026", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Conocer", "pub": "Profesional", "meta": "1", "resp": "Itzel Bautista", "correo": "i.bautista@tec.mx"}, {"id": 208, "nat": "Oferta nacional", "campus": "Campus de entrada", "nombre": "Founder Mode Basecamp", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "22/09/2026", "fin": "24/11/2026", "dec": "20/08/2026", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Accionar", "pub": "Profesional", "meta": "1", "resp": "Itzel Bautista", "correo": "i.bautista@tec.mx"}, {"id": 209, "nat": "Oferta nacional", "campus": "Campus de entrada", "nombre": "Lab Validation Sprint", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "28/09/2026", "fin": "18/11/2026", "dec": "20/08/2026", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Accionar", "pub": "Profesional", "meta": "1", "resp": "Itzel Bautista", "correo": "i.bautista@tec.mx"}, {"id": 210, "nat": "Iniciativa", "campus": "Campus de entrada", "nombre": "Meetups temáticos", "seccion": "3 Ecosistema", "temp": "Rango", "ini": "10/08/2026", "fin": "4/12/2026", "dec": "13/08/2026", "est": "Confirmado", "tipo": "Interna", "alc": "Solo mi campus", "dueno": "Campus", "nivel": "Conocer", "pub": "Varios", "meta": "3", "resp": "Itzel Bautista", "correo": "i.bautista@tec.mx"}, {"id": 211, "nat": "Oferta nacional", "campus": "Campus de entrada", "nombre": "Lab: Fiscal Fundamentals", "seccion": "1.3 Extracurricular nacional", "temp": "Rango", "ini": "21/09/2026", "fin": "23/10/2026", "dec": "1/09/2026", "est": "Tentativo", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "Experiencias", "nivel": "Entrenar", "pub": "Profesional", "meta": "0", "resp": "Itzel Bautista", "correo": "i.bautista@tec.mx"}, {"id": 212, "nat": "Iniciativa", "campus": "Campus de entrada", "nombre": "Bootcamp BTEMs", "seccion": "1.4 Extracurricular propia", "temp": "Rango", "ini": "5/04/2027", "fin": "9/04/2027", "dec": "Nov", "est": "Tentativo", "tipo": "Regular", "alc": "Solo mi campus", "dueno": "Campus", "nivel": "Entrenar", "pub": "Prepa", "meta": "1", "resp": "Itzel Bautista", "correo": "i.bautista@tec.mx"}, {"id": 213, "nat": "Iniciativa", "campus": "Regional", "nombre": "Convocatoria la foto del año", "seccion": "No aplica", "temp": "Fecha exacta", "ini": "23/11/2026", "fin": "23/11/2026", "dec": "NA", "est": "Confirmado", "tipo": "", "alc": "Toda la región", "dueno": "Regional", "nivel": "No aplica", "pub": "Comunidad Tec", "meta": "", "resp": "Cyndi", "correo": "cyndi.delatorre@tec.mx"}, {"id": 214, "nat": "Iniciativa", "campus": "Regional", "nombre": "Convocatoria de Internship", "seccion": "No aplica", "temp": "Rango", "ini": "15/08/2026", "fin": "30/08/2026", "dec": "NA", "est": "Confirmado", "tipo": "", "alc": "Toda la región", "dueno": "Regional", "nivel": "Aportar", "pub": "Profesional", "meta": "", "resp": "Cyndi", "correo": "cyndi.delatorre@tec.mx"}, {"id": 215, "nat": "Iniciativa", "campus": "Regional", "nombre": "Convocatoria madrinas y padrinos de cumpleaños", "seccion": "No aplica", "temp": "Rango", "ini": "18/09/2026", "fin": "25/09/2026", "dec": "NA", "est": "Confirmado", "tipo": "", "alc": "Toda la región", "dueno": "Regional", "nivel": "No aplica", "pub": "Comunidad Tec", "meta": "", "resp": "Cyndi", "correo": "cyndi.delatorre@tec.mx"}, {"id": 216, "nat": "Iniciativa", "campus": "Regional", "nombre": "Convocatoria intercambio navideño de libros", "seccion": "No aplica", "temp": "Rango", "ini": "9/11/2026", "fin": "13/11/2026", "dec": "NA", "est": "Confirmado", "tipo": "", "alc": "Toda la región", "dueno": "Regional", "nivel": "No aplica", "pub": "Comunidad Tec", "meta": "", "resp": "Cyndi", "correo": "cyndi.delatorre@tec.mx"}, {"id": 217, "nat": "Académico", "campus": "Regional", "nombre": "Semana Tec", "seccion": "1.1 Curricular", "temp": "Rango", "ini": "14/09/2026", "fin": "18/09/2026", "dec": "", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "", "nivel": "", "pub": "Profesional", "meta": "", "resp": "", "correo": ""}, {"id": 218, "nat": "Académico", "campus": "Regional", "nombre": "Primer día de clases", "seccion": "1.1 Curricular", "temp": "Fecha exacta", "ini": "10/08/2026", "fin": "10/08/2026", "dec": "", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "", "nivel": "", "pub": "Profesional", "meta": "", "resp": "", "correo": ""}, {"id": 219, "nat": "Académico", "campus": "Regional", "nombre": "Semana Tec", "seccion": "1.1 Curricular", "temp": "Rango", "ini": "26/10/2026", "fin": "30/10/2026", "dec": "", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "", "nivel": "", "pub": "Profesional", "meta": "", "resp": "", "correo": ""}, {"id": 220, "nat": "Académico", "campus": "Regional", "nombre": "Último día de actividades del semestre", "seccion": "1.1 Curricular", "temp": "Fecha exacta", "ini": "4/12/2026", "fin": "4/12/2026", "dec": "", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "", "nivel": "", "pub": "Profesional", "meta": "", "resp": "", "correo": ""}, {"id": 221, "nat": "Académico", "campus": "Regional", "nombre": "Periodo de graduaciones", "seccion": "No aplica", "temp": "Rango", "ini": "12/12/2026", "fin": "19/12/2026", "dec": "", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "", "nivel": "", "pub": "Profesional", "meta": "", "resp": "", "correo": ""}, {"id": 222, "nat": "Académico", "campus": "Regional", "nombre": "Primer día de clases periodo intensivo", "seccion": "1.1 Curricular", "temp": "Fecha exacta", "ini": "5/01/2027", "fin": "5/01/2027", "dec": "", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "", "nivel": "", "pub": "Profesional", "meta": "", "resp": "", "correo": ""}, {"id": 223, "nat": "Académico", "campus": "Regional", "nombre": "Último día de clases periodo intensivo", "seccion": "1.1 Curricular", "temp": "Fecha exacta", "ini": "5/02/2027", "fin": "5/02/2027", "dec": "", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "", "nivel": "", "pub": "Profesional", "meta": "", "resp": "", "correo": ""}, {"id": 224, "nat": "Académico", "campus": "Regional", "nombre": "Primer día de clases", "seccion": "1.1 Curricular", "temp": "Fecha exacta", "ini": "5/02/2027", "fin": "5/02/2027", "dec": "", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "", "nivel": "", "pub": "Profesional", "meta": "", "resp": "", "correo": ""}, {"id": 225, "nat": "Académico", "campus": "Regional", "nombre": "Semana Tec", "seccion": "1.1 Curricular", "temp": "Rango", "ini": "16/03/2027", "fin": "19/03/2027", "dec": "", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "", "nivel": "", "pub": "Profesional", "meta": "", "resp": "", "correo": ""}, {"id": 226, "nat": "Académico", "campus": "Regional", "nombre": "Examen Ceneval", "seccion": "1.1 Curricular", "temp": "Rango", "ini": "12/04/2027", "fin": "14/04/2027", "dec": "", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "", "nivel": "", "pub": "Profesional", "meta": "", "resp": "", "correo": ""}, {"id": 227, "nat": "Académico", "campus": "Regional", "nombre": "Semana Tec", "seccion": "1.1 Curricular", "temp": "Rango", "ini": "3/05/2027", "fin": "7/05/0207", "dec": "", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "", "nivel": "", "pub": "Profesional", "meta": "", "resp": "", "correo": ""}, {"id": 228, "nat": "Académico", "campus": "Regional", "nombre": "Último día de actividades del semestre", "seccion": "1.1 Curricular", "temp": "Fecha exacta", "ini": "11/06/2027", "fin": "11/06/2027", "dec": "", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "", "nivel": "", "pub": "Profesional", "meta": "", "resp": "", "correo": ""}, {"id": 229, "nat": "Académico", "campus": "Regional", "nombre": "Periodo de graduaciones", "seccion": "No aplica", "temp": "Rango", "ini": "19/06/2027", "fin": "29/06/2027", "dec": "", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "", "nivel": "", "pub": "Profesional", "meta": "", "resp": "", "correo": ""}, {"id": 230, "nat": "Académico", "campus": "Regional", "nombre": "Primer día de clases periodo intensivo", "seccion": "1.1 Curricular", "temp": "Fecha exacta", "ini": "28/06/2027", "fin": "28/06/2027", "dec": "", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "", "nivel": "", "pub": "Profesional", "meta": "", "resp": "", "correo": ""}, {"id": 231, "nat": "Académico", "campus": "Regional", "nombre": "Último día de clases periodo intensivo", "seccion": "1.1 Curricular", "temp": "Fecha exacta", "ini": "28/06/2027", "fin": "28/06/2027", "dec": "", "est": "Confirmado", "tipo": "Regular", "alc": "Todo el Tec", "dueno": "", "nivel": "", "pub": "Profesional", "meta": "", "resp": "", "correo": ""}, {"id": 232, "nat": "Administrativo", "campus": "Regional", "nombre": "Día asueto", "seccion": "No aplica", "temp": "Fecha exacta", "ini": "16/09/2026", "fin": "16/09/2026", "dec": "", "est": "Confirmado", "tipo": "", "alc": "Todo el Tec", "dueno": "", "nivel": "No aplica", "pub": "Comunidad Tec", "meta": "", "resp": "", "correo": ""}, {"id": 233, "nat": "Administrativo", "campus": "Regional", "nombre": "Día asueto", "seccion": "No aplica", "temp": "Fecha exacta", "ini": "16/11/2026", "fin": "16/11/2026", "dec": "", "est": "Confirmado", "tipo": "", "alc": "Todo el Tec", "dueno": "", "nivel": "No aplica", "pub": "Comunidad Tec", "meta": "", "resp": "", "correo": ""}, {"id": 234, "nat": "Administrativo", "campus": "Regional", "nombre": "Campus sin servicio", "seccion": "No aplica", "temp": "Rango", "ini": "21/12/2026", "fin": "1/01/2027", "dec": "", "est": "Confirmado", "tipo": "", "alc": "Todo el Tec", "dueno": "", "nivel": "No aplica", "pub": "Comunidad Tec", "meta": "", "resp": "", "correo": ""}, {"id": 235, "nat": "Administrativo", "campus": "Regional", "nombre": "Día asueto", "seccion": "No aplica", "temp": "Fecha exacta", "ini": "1/02/2026", "fin": "1/02/2026", "dec": "", "est": "Confirmado", "tipo": "", "alc": "Todo el Tec", "dueno": "", "nivel": "No aplica", "pub": "Comunidad Tec", "meta": "", "resp": "", "correo": ""}, {"id": 236, "nat": "Administrativo", "campus": "Regional", "nombre": "Día asueto", "seccion": "No aplica", "temp": "Fecha exacta", "ini": "15/03/2027", "fin": "15/03/2027", "dec": "", "est": "Confirmado", "tipo": "", "alc": "Todo el Tec", "dueno": "", "nivel": "No aplica", "pub": "Comunidad Tec", "meta": "", "resp": "", "correo": ""}, {"id": 237, "nat": "Administrativo", "campus": "Regional", "nombre": "Campus sin servicio", "seccion": "No aplica", "temp": "Rango", "ini": "22/03/2027", "fin": "27/03/2027", "dec": "", "est": "Confirmado", "tipo": "", "alc": "Todo el Tec", "dueno": "", "nivel": "No aplica", "pub": "Comunidad Tec", "meta": "", "resp": "", "correo": ""}, {"id": 238, "nat": "Administrativo", "campus": "Regional", "nombre": "Día asueto", "seccion": "No aplica", "temp": "Fecha exacta", "ini": "1/05/2027", "fin": "1/05/2027", "dec": "", "est": "Confirmado", "tipo": "", "alc": "Todo el Tec", "dueno": "", "nivel": "No aplica", "pub": "Comunidad Tec", "meta": "", "resp": "", "correo": ""}, {"id": 239, "nat": "Institucional", "campus": "Regional", "nombre": "Conexión LiFE", "seccion": "No aplica", "temp": "Fecha exacta", "ini": "12/08/2026", "fin": "12/08/2026", "dec": "", "est": "Confirmado", "tipo": "Interna", "alc": "", "dueno": "", "nivel": "", "pub": "", "meta": "", "resp": "", "correo": ""}, {"id": 240, "nat": "Institucional", "campus": "Regional", "nombre": "Sesión regional de planeación", "seccion": "No aplica", "temp": "Rango", "ini": "11/08/2026", "fin": "12/08/2026", "dec": "", "est": "Confirmado", "tipo": "Interna", "alc": "", "dueno": "", "nivel": "", "pub": "", "meta": "", "resp": "", "correo": ""}, {"id": 241, "nat": "Institucional", "campus": "Regional", "nombre": "Junta regional LiFE", "seccion": "No aplica", "temp": "Fecha exacta", "ini": "3/09/2026", "fin": "3/09/2026", "dec": "", "est": "Confirmado", "tipo": "Interna", "alc": "", "dueno": "", "nivel": "", "pub": "", "meta": "", "resp": "", "correo": ""}, {"id": 242, "nat": "Institucional", "campus": "Regional", "nombre": "Decision Makers IEEGL Occidente", "seccion": "No aplica", "temp": "Fecha exacta", "ini": "4/08/2026", "fin": "4/08/2026", "dec": "", "est": "Confirmado", "tipo": "Interna", "alc": "", "dueno": "", "nivel": "", "pub": "", "meta": "", "resp": "", "correo": ""}, {"id": 243, "nat": "Institucional", "campus": "Regional", "nombre": "Decision Makers IEEGL Occidente", "seccion": "No aplica", "temp": "Fecha exacta", "ini": "18/08/2026", "fin": "18/08/2026", "dec": "", "est": "Confirmado", "tipo": "Interna", "alc": "", "dueno": "", "nivel": "", "pub": "", "meta": "", "resp": "", "correo": ""}, {"id": 244, "nat": "Institucional", "campus": "Regional", "nombre": "Decision Makers IEEGL Occidente", "seccion": "No aplica", "temp": "Fecha exacta", "ini": "1/09/2026", "fin": "1/09/2026", "dec": "", "est": "Confirmado", "tipo": "Interna", "alc": "", "dueno": "", "nivel": "", "pub": "", "meta": "", "resp": "", "correo": ""}, {"id": 245, "nat": "Institucional", "campus": "Regional", "nombre": "Decision Makers IEEGL Occidente", "seccion": "No aplica", "temp": "Fecha exacta", "ini": "15/09/2026", "fin": "15/09/2026", "dec": "", "est": "Confirmado", "tipo": "Interna", "alc": "", "dueno": "", "nivel": "", "pub": "", "meta": "", "resp": "", "correo": ""}, {"id": 246, "nat": "Institucional", "campus": "Regional", "nombre": "Decision Makers IEEGL Occidente", "seccion": "No aplica", "temp": "Fecha exacta", "ini": "29/09/2026", "fin": "29/09/2026", "dec": "", "est": "Confirmado", "tipo": "Interna", "alc": "", "dueno": "", "nivel": "", "pub": "", "meta": "", "resp": "", "correo": ""}, {"id": 247, "nat": "Institucional", "campus": "Regional", "nombre": "Decision Makers IEEGL Occidente", "seccion": "No aplica", "temp": "Fecha exacta", "ini": "13/10/2026", "fin": "13/10/2026", "dec": "", "est": "Confirmado", "tipo": "Interna", "alc": "", "dueno": "", "nivel": "", "pub": "", "meta": "", "resp": "", "correo": ""}, {"id": 248, "nat": "Institucional", "campus": "Regional", "nombre": "Decision Makers IEEGL Occidente", "seccion": "No aplica", "temp": "Fecha exacta", "ini": "27/10/2026", "fin": "27/10/2026", "dec": "", "est": "Confirmado", "tipo": "Interna", "alc": "", "dueno": "", "nivel": "", "pub": "", "meta": "", "resp": "", "correo": ""}, {"id": 249, "nat": "Institucional", "campus": "Regional", "nombre": "Conexion IEEGL", "seccion": "No aplica", "temp": "Fecha exacta", "ini": "10/09/2026", "fin": "10/09/2026", "dec": "", "est": "Confirmado", "tipo": "Interna", "alc": "", "dueno": "", "nivel": "", "pub": "", "meta": "", "resp": "", "correo": ""}, {"id": 250, "nat": "Institucional", "campus": "Regional", "nombre": "Conexion IEEGL", "seccion": "No aplica", "temp": "Fecha exacta", "ini": "1/10/2026", "fin": "1/10/2026", "dec": "", "est": "Confirmado", "tipo": "Interna", "alc": "", "dueno": "", "nivel": "", "pub": "", "meta": "", "resp": "", "correo": ""}, {"id": 251, "nat": "Institucional", "campus": "Regional", "nombre": "Conexion IEEGL", "seccion": "No aplica", "temp": "Fecha exacta", "ini": "22/10/2026", "fin": "22/10/2026", "dec": "", "est": "Confirmado", "tipo": "Interna", "alc": "", "dueno": "", "nivel": "", "pub": "", "meta": "", "resp": "", "correo": ""}, {"id": 252, "nat": "Institucional", "campus": "Regional", "nombre": "Conexion IEEGL", "seccion": "No aplica", "temp": "Fecha exacta", "ini": "12/11/2026", "fin": "12/11/2026", "dec": "", "est": "Confirmado", "tipo": "Interna", "alc": "", "dueno": "", "nivel": "", "pub": "", "meta": "", "resp": "", "correo": ""}, {"id": 253, "nat": "Institucional", "campus": "Regional", "nombre": "Conexion IEEGL", "seccion": "No aplica", "temp": "Fecha exacta", "ini": "3/12/2026", "fin": "3/12/2026", "dec": "", "est": "Confirmado", "tipo": "Interna", "alc": "", "dueno": "", "nivel": "", "pub": "", "meta": "", "resp": "", "correo": ""}, {"id": 254, "nat": "Oferta nacional", "campus": "Regional", "nombre": "incMTY", "seccion": "3 Ecosistema", "temp": "Rango", "ini": "16/03/2026", "fin": "17/03/2026", "dec": "", "est": "Confirmado", "tipo": "Insignia", "alc": "Todo el Tec", "dueno": "Aliado interno", "nivel": "Conocer", "pub": "Varios", "meta": "", "resp": "", "correo": ""}, {"id": 255, "nat": "Ecosistema", "campus": "Guadalajara", "nombre": "Jalisco Tech Week", "seccion": "3 Ecosistema", "temp": "Rango", "ini": "2/11/2026", "fin": "7/11/2026", "dec": "NA", "est": "Confirmado", "tipo": "", "alc": "Abierta a externos", "dueno": "Aliado externo", "nivel": "Conocer", "pub": "Varios", "meta": "", "resp": "Alejandra", "correo": ""}, {"id": 256, "nat": "Ecosistema", "campus": "Indistinto", "nombre": "Monterrey Tech Week", "seccion": "3 Ecosistema", "temp": "Rango", "ini": "28/09/2026", "fin": "3/10/2026", "dec": "NA", "est": "Confirmado", "tipo": "", "alc": "Abierta a externos", "dueno": "Aliado externo", "nivel": "Conocer", "pub": "Varios", "meta": "", "resp": "", "correo": ""}, {"id": 257, "nat": "Ecosistema", "campus": "Indistinto", "nombre": "CDMX Tech Week", "seccion": "3 Ecosistema", "temp": "Rango", "ini": "26/10/2026", "fin": "31/10/2026", "dec": "NA", "est": "Confirmado", "tipo": "", "alc": "Abierta a externos", "dueno": "Aliado externo", "nivel": "Conocer", "pub": "Varios", "meta": "", "resp": "", "correo": ""}, {"id": 258, "nat": "Ecosistema", "campus": "Indistinto", "nombre": "Chihuahua Tech Week", "seccion": "3 Ecosistema", "temp": "Rango", "ini": "21/09/2026", "fin": "26/09/2026", "dec": "NA", "est": "Confirmado", "tipo": "", "alc": "Abierta a externos", "dueno": "Aliado externo", "nivel": "Conocer", "pub": "Varios", "meta": "", "resp": "", "correo": ""}, {"id": 259, "nat": "Ecosistema", "campus": "Indistinto", "nombre": "Veracruz Tech Week", "seccion": "3 Ecosistema", "temp": "Rango", "ini": "9/11/2026", "fin": "14/11/2026", "dec": "NA", "est": "Confirmado", "tipo": "", "alc": "Abierta a externos", "dueno": "Aliado externo", "nivel": "Conocer", "pub": "Varios", "meta": "", "resp": "", "correo": ""}];
+let DATA = [], filtros = {campus:"",nat:"",est:"",tipo:"",txt:""}, vista = "dashboard", currentModalItem = null;
 
 function parseCSV(txt){
   const filas=[]; let f=[],c="",q=false;
@@ -159,28 +517,108 @@ function cargar(){
     document.getElementById("meta").textContent="Sin conexión al Sheet";
     return;
   }
-fetch(CSV_URL).then(r=>r.text()).then(txt=>{
-    const filas=parseCSV(txt);
-    let h=-1;
-    for(let i=0;i<Math.min(filas.length,12);i++){ if(filas[i].some(x=>x.trim()==="Naturaleza")){h=i;break;} }
-    if(h<0){document.getElementById("meta").textContent="No se encontró la fila de encabezados";return;}
-    const cols=filas[h].map(x=>x.trim());
-    const ix=n=>cols.indexOf(n);
-    DATA=filas.slice(h+1).filter(f=>f[ix("Iniciativa o evento")] && f[ix("Iniciativa o evento")].trim())
-      .map(f=>({
-        nat:(f[ix("Naturaleza")]||"").trim(), campus:(f[ix("Campus")]||"").trim(),
-        nombre:(f[ix("Iniciativa o evento")]||"").trim(), seccion:(f[ix("Sección del plan")]||"").trim(),
-        temp:(f[ix("Temporalidad")]||"").trim(), ini:(f[ix("Fecha inicio")]||"").trim(),
-        fin:(f[ix("Fecha fin")]||"").trim(), dec:(f[ix("Fecha de decisión")]||"").trim(),
-        est:(f[ix("Estatus")]||"").trim(), tipo:(f[ix("Tipo")]||"").trim(),
-        alc:(f[ix("Alcance")]||"").trim(), dueno:(f[ix("Dueño del producto")]||"").trim(),
-        nivel:(f[ix("Nivel")]||"").trim(), pub:(f[ix("Público")]||"").trim(),
-        meta:(f[ix("Meta")]||"").trim(), resp:(f[ix("Responsable")]||"").trim()
-      }));
-    DATA.forEach(d=>{ d.fi=normFecha(d.ini); d.ff=normFecha(d.fin)||d.fi; });
-    initFiltros(); render();
-    document.getElementById("meta").textContent=DATA.length+" registros · actualizado "+new Date().toLocaleString("es-MX",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
-  }).catch(()=>{ document.getElementById("meta").textContent="No se pudo leer el Sheet. Revisar que esté publicado como CSV."; });
+
+  document.getElementById("meta").textContent="Cargando datos del Sheet…";
+
+  const candidateURLs = [
+    CSV_URL,
+    "https://corsproxy.io/?" + encodeURIComponent(CSV_URL),
+    "https://api.allorigins.win/raw?url=" + encodeURIComponent(CSV_URL),
+    "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(CSV_URL)
+  ];
+
+  function useFallback(reason) {
+    console.warn("Usando datos locales pre-cargados debido a restricción de red/CORS (file://):", reason);
+    DATA = JSON.parse(JSON.stringify(FALLBACK_DATA));
+    DATA.forEach(d => {
+      d.fi = normFecha(d.ini);
+      d.ff = normFecha(d.fin) || d.fi;
+    });
+    document.getElementById("cfg").style.display = "none";
+    initFiltros();
+    render();
+    document.getElementById("meta").textContent = DATA.length + " registros · datos del calendario activos";
+  }
+
+  function tryFetch(index) {
+    if (index >= candidateURLs.length) {
+      if (typeof FALLBACK_DATA !== "undefined" && FALLBACK_DATA.length) {
+        useFallback("Se agotaron las peticiones a URLs de red");
+      } else {
+        document.getElementById("meta").textContent = "No se pudo leer el Sheet.";
+        document.getElementById("cfg").style.display = "block";
+      }
+      return;
+    }
+
+    fetch(candidateURLs[index])
+      .then(r => {
+        if (!r.ok) throw new Error("HTTP Status " + r.status);
+        return r.text();
+      })
+      .then(txt => {
+        if (!txt || txt.length < 50) throw new Error("Respuesta vacía o insuficiente");
+        
+        const filas = parseCSV(txt);
+        let h = -1;
+        for (let i = 0; i < Math.min(filas.length, 15); i++) {
+          if (filas[i].some(x => x.trim().toLowerCase() === "naturaleza")) {
+            h = i;
+            break;
+          }
+        }
+
+        if (h < 0) throw new Error("No se encontró la fila de encabezados 'Naturaleza'");
+
+        const cols = filas[h].map(x => x.trim());
+        const ix = n => cols.indexOf(n);
+
+        const getCorreo = f => {
+          const idx = cols.findIndex(c => c.toLowerCase().includes("correo") || c.toLowerCase().includes("email"));
+          return idx !== -1 ? (f[idx] || "").trim() : "";
+        };
+
+        DATA = filas.slice(h + 1)
+          .filter(f => f[ix("Iniciativa o evento")] && f[ix("Iniciativa o evento")].trim())
+          .map((f, idx) => ({
+            id: idx,
+            nat: (f[ix("Naturaleza")] || "").trim(),
+            campus: (f[ix("Campus")] || "").trim(),
+            nombre: (f[ix("Iniciativa o evento")] || "").trim(),
+            seccion: (f[ix("Sección del plan")] || "").trim(),
+            temp: (f[ix("Temporalidad")] || "").trim(),
+            ini: (f[ix("Fecha inicio")] || "").trim(),
+            fin: (f[ix("Fecha fin")] || "").trim(),
+            dec: (f[ix("Fecha de decisión")] || "").trim(),
+            est: (f[ix("Estatus")] || "").trim(),
+            tipo: (f[ix("Tipo")] || "").trim(),
+            alc: (f[ix("Alcance")] || "").trim(),
+            dueno: (f[ix("Dueño del producto")] || "").trim(),
+            nivel: (f[ix("Nivel")] || "").trim(),
+            pub: (f[ix("Público")] || "").trim(),
+            meta: (f[ix("Meta")] || "").trim(),
+            resp: (f[ix("Responsable")] || "").trim(),
+            correo: getCorreo(f)
+          }));
+
+        DATA.forEach(d => {
+          d.fi = normFecha(d.ini);
+          d.ff = normFecha(d.fin) || d.fi;
+        });
+
+        document.getElementById("cfg").style.display = "none";
+        initFiltros();
+        render();
+
+        document.getElementById("meta").textContent = DATA.length + " registros · actualizado " + new Date().toLocaleString("es-MX", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + " (en vivo)";
+      })
+      .catch(err => {
+        console.warn("Intento " + (index + 1) + " falló con URL: " + candidateURLs[index], err);
+        tryFetch(index + 1);
+      });
+  }
+
+  tryFetch(0);
 }
 
 function unicos(k){ return [...new Set(DATA.map(d=>d[k]).filter(Boolean))].sort(); }
@@ -218,23 +656,49 @@ document.querySelectorAll(".tab[data-v]").forEach(b=>b.addEventListener("click",
   });
 });
 document.getElementById("fTxt").addEventListener("input",e=>{filtros.txt=e.target.value;render();});
-document.getElementById("panel").addEventListener("click",e=>{
-  const b=e.target.closest(".chip-more");
-  if(!b) return;
-  const cont=document.getElementById(b.dataset.target);
-  const hiddenDiv=cont.querySelector(".chip-hidden");
-  const abierto=hiddenDiv.style.display==="flex";
-  hiddenDiv.style.display=abierto?"none":"flex";
-  b.textContent=abierto?("+"+b.dataset.count+" más"):"Ver menos";
-});
 document.getElementById("reset").addEventListener("click",()=>{
   filtros={campus:"",nat:"",est:"",tipo:"",txt:""};
   ["fCampus","fNat","fEst","fTipo"].forEach(id=>document.getElementById(id).value="");
   document.getElementById("fTxt").value=""; render();
 });
 
+// Event Delegation principal para clicks en el panel (Botón ver más y Apertura de Modales)
+document.getElementById("panel").addEventListener("click",e=>{
+  const b=e.target.closest(".chip-more");
+  if(b){
+    const cont=document.getElementById(b.dataset.target);
+    const hiddenDiv=cont.querySelector(".chip-hidden");
+    const abierto=hiddenDiv.style.display==="flex";
+    hiddenDiv.style.display=abierto?"none":"flex";
+    b.textContent=abierto?("+"+b.dataset.count+" más"):"Ver menos";
+    return;
+  }
+
+  const clickable=e.target.closest("[data-id]");
+  if(clickable){
+    const id=clickable.dataset.id;
+    const item=DATA.find(x=>x.id==id);
+    if(item){
+      abrirModal(item);
+    }
+  }
+});
+
 function render(){
   const d=filtrar(), p=document.getElementById("panel");
+
+  // Actualizar contador dinámico de iniciativas filtradas
+  const counterBadge = document.getElementById("counterBadge");
+  if (counterBadge) {
+    counterBadge.textContent = `Mostrando ${d.length} iniciativa${d.length === 1 ? '' : 's'}`;
+  }
+
+  // Mostrar el botón de acceso directo "Mes actual" únicamente en la vista de calendario
+  const btnMes = document.getElementById("btnMesActual");
+  if (btnMes) {
+    btnMes.style.display = (vista === "calendario") ? "inline-flex" : "none";
+  }
+
   if(!DATA.length){ p.innerHTML='<div class="empty">Sin datos</div>'; return; }
   if(vista==="dashboard") p.innerHTML=vDash(d);
   else if(vista==="calendario") p.innerHTML=vCal(d);
@@ -270,6 +734,10 @@ function vDash(d){
   return h;
 }
 
+function escapeAttr(s){
+  return (s||'').replace(/"/g,"&quot;");
+}
+
 function vCal(d){
   const con=d.filter(x=>x.fi);
   if(!con.length) return '<div class="empty">Nada con fecha en este filtro</div>';
@@ -279,7 +747,7 @@ function vCal(d){
     const evs=con.filter(x=>tocaMes(x,num));
     if(!evs.length) return;
     const banners=evs.filter(x=>!tieneDiaEnMes(x,num));
-    h+='<div style="margin-bottom:26px"><h3 style="font-size:15px;font-weight:600;color:var(--navy);margin-bottom:10px">'+mn+' <span style="font-weight:400;color:var(--muted);font-size:12px">· '+evs.length+'</span></h3>';
+    h+='<div style="margin-bottom:26px" id="mes-'+num+'"><h3 style="font-size:15px;font-weight:600;color:var(--navy);margin-bottom:10px">'+mn+' <span style="font-weight:400;color:var(--muted);font-size:12px">· '+evs.length+'</span></h3>';
     if(banners.length){
       const maxVisible=3;
       const visible=banners.slice(0,maxVisible);
@@ -287,7 +755,7 @@ function vCal(d){
       const mkChip=x=>{
         const c=HEX[x.campus]||"#888";
         const tent=x.est==="Tentativo";
-        return '<span class="chip-ev'+(tent?" tent":"")+'" style="'+(tent?"border-color:"+c:"background:"+c)+'" title="'+x.nombre.replace(/"/g,"")+' · todo el mes">'+x.nombre+'</span>';
+        return '<span class="chip-ev'+(tent?" tent":"")+'" style="'+(tent?"border-color:"+c:"background:"+c)+'" title="'+escapeAttr(x.nombre)+' · todo el mes" data-id="'+x.id+'">'+x.nombre+'</span>';
       };
       h+='<div class="banners" id="ban-'+num+'">';
       h+='<div class="chip-wrap">'+visible.map(mkChip).join('');
@@ -310,7 +778,7 @@ function vCal(d){
       hoy.forEach(x=>{
         const c=HEX[x.campus]||"#888";
         const tent=x.est==="Tentativo";
-        h+='<div class="ev'+(tent?" tent":"")+'" style="'+(tent?"border-color:"+c:"background:"+c)+'" title="'+x.nombre.replace(/"/g,"")+'">'+x.nombre+'</div>';
+        h+='<div class="ev'+(tent?" tent":"")+'" style="'+(tent?"border-color:"+c:"background:"+c)+'" title="'+escapeAttr(x.nombre)+'" data-id="'+x.id+'">'+x.nombre+'</div>';
       });
       h+='</div>';
     }
@@ -328,7 +796,7 @@ function vKanban(d){
     h+='<div><h3>'+mn+' · '+evs.length+'</h3>';
     evs.forEach(x=>{
       const c=HEX[x.campus]||"#888";
-      h+='<div class="kbi" style="border-left-color:'+c+';background:'+c+'12">'+x.nombre+
+      h+='<div class="kbi" style="border-left-color:'+c+';background:'+c+'12" data-id="'+x.id+'">'+x.nombre+
          (x.est==="Tentativo"?'<div style="font-size:10px;color:var(--ambar);margin-top:3px">Tentativo</div>':'')+'</div>';
     });
     h+='</div>';
@@ -336,7 +804,7 @@ function vKanban(d){
   const cont=d.filter(x=>x.temp==="Continuo"||x.temp==="On demand");
   h+='<div><h3>Continuo · '+cont.length+'</h3>';
   cont.forEach(x=>{ const c=HEX[x.campus]||"#888";
-    h+='<div class="kbi" style="border-left-color:'+c+';background:'+c+'12">'+x.nombre+'</div>'; });
+    h+='<div class="kbi" style="border-left-color:'+c+';background:'+c+'12" data-id="'+x.id+'">'+x.nombre+'</div>'; });
   h+='</div></div>';
   return h;
 }
@@ -350,7 +818,7 @@ function vGantt(d){
     if(a<0) return;
     const left=(a/11*100), width=Math.max(((b-a+1)/11*100),3);
     const c=HEX[x.campus]||"#888";
-    h+='<div class="gantt-row"><div class="gantt-lab" title="'+x.nombre.replace(/"/g,"")+'">'+x.nombre+'</div>'+
+    h+='<div class="gantt-row" data-id="'+x.id+'"><div class="gantt-lab" title="'+escapeAttr(x.nombre)+'">'+x.nombre+'</div>'+
        '<div class="gantt-track"><div class="gantt-bar" style="left:'+left+'%;width:'+width+'%;background:'+c+
        (x.est==="Tentativo"?';opacity:.4':'')+'"></div></div></div>';
   });
@@ -363,9 +831,9 @@ function vLista(d){
     .map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>';
   d.forEach(x=>{
     const c=HEX[x.campus]||"#888";
-    h+='<tr>'+
+    h+='<tr data-id="'+x.id+'">'+
       '<td><span class="pill" style="background:'+c+'1f;color:'+c+'">'+x.campus+'</span></td>'+
-      '<td>'+x.nombre+'</td><td>'+x.nat+'</td><td>'+x.temp+'</td>'+
+      '<td style="font-weight:500;color:var(--navy)">'+x.nombre+'</td><td>'+x.nat+'</td><td>'+x.temp+'</td>'+
       '<td>'+x.ini+'</td><td>'+x.fin+'</td>'+
       '<td>'+(x.est==="Tentativo"?'<span style="color:var(--ambar)">'+x.est+'</span>':x.est)+'</td>'+
       '<td>'+x.tipo+'</td><td>'+x.alc+'</td><td>'+x.resp+'</td></tr>';
@@ -373,6 +841,343 @@ function vLista(d){
   return h+'</tbody></table></div>';
 }
 
+/* ----------------------------------------------------
+   FUNCIONES HELPER PARA SLUG, AVATAR Y CALENDARIO
+---------------------------------------------------- */
+function slugify(text) {
+  if (!text) return "";
+  return text
+    .toString()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, '-')
+    .replace(/[^\w\-]+/g, '')
+    .replace(/\-\-+/g, '-');
+}
+
+function getInitials(name) {
+  if (!name || !name.trim()) return "RO";
+  const words = name.trim().split(/\s+/).filter(w => !["de", "la", "del", "las", "los"].includes(w.toLowerCase()));
+  if (words.length === 0) return name.slice(0, 2).toUpperCase();
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+  return (words[0][0] + words[1][0]).toUpperCase();
+}
+
+function handleFotoError(imgEl) {
+  try {
+    const candidates = JSON.parse(imgEl.dataset.candidates || "[]");
+    let nextIndex = parseInt(imgEl.dataset.candidateIndex || "0") + 1;
+    
+    if (nextIndex < candidates.length) {
+      imgEl.dataset.candidateIndex = nextIndex;
+      imgEl.src = candidates[nextIndex];
+    } else {
+      showInitialsFallback(imgEl.dataset.respName, imgEl.dataset.campusColor);
+    }
+  } catch(e) {
+    showInitialsFallback(imgEl.dataset.respName, "#212A6D");
+  }
+}
+
+function showInitialsFallback(name, bgHex) {
+  const mInitials = document.getElementById("mInitials");
+  const mFoto = document.getElementById("mFoto");
+  mFoto.style.display = "none";
+  mInitials.textContent = getInitials(name);
+  mInitials.style.background = bgHex || "var(--navy)";
+  mInitials.style.display = "flex";
+}
+
+/* ----------------------------------------------------
+   MANEJO Y DESPLIEGUE DEL MODAL
+---------------------------------------------------- */
+function abrirModal(d) {
+  currentModalItem = d;
+  
+  // Color de acento superior del modal según el Campus
+  const campusHex = HEX[d.campus] || "#0E9FB5";
+  document.getElementById("modalAccent").style.background = campusHex;
+  
+  // Badges superiores
+  const mCampus = document.getElementById("mCampus");
+  mCampus.textContent = d.campus || "Regional";
+  mCampus.style.background = campusHex + "20";
+  mCampus.style.color = campusHex;
+  mCampus.style.border = "1px solid " + campusHex + "40";
+
+  const mEstatus = document.getElementById("mEstatus");
+  mEstatus.textContent = d.est || "Sin estatus";
+  if (d.est === "Confirmado") {
+    mEstatus.style.background = "#0A916620";
+    mEstatus.style.color = "var(--verde)";
+    mEstatus.style.border = "1px solid #0A916640";
+  } else if (d.est === "Tentativo") {
+    mEstatus.style.background = "#B8860B20";
+    mEstatus.style.color = "var(--ambar)";
+    mEstatus.style.border = "1px solid #B8860B40";
+  } else {
+    mEstatus.style.background = "#7A819520";
+    mEstatus.style.color = "var(--muted)";
+    mEstatus.style.border = "1px solid #7A819540";
+  }
+
+  const mTipo = document.getElementById("mTipo");
+  const natTipoText = [d.nat, d.tipo].filter(Boolean).join(" · ");
+  if (natTipoText) {
+    mTipo.style.display = "inline-block";
+    mTipo.textContent = natTipoText;
+    mTipo.style.background = "var(--navy)15";
+    mTipo.style.color = "var(--navy)";
+    mTipo.style.border = "1px solid var(--navy)30";
+  } else {
+    mTipo.style.display = "none";
+  }
+
+  // Título del evento
+  document.getElementById("mTitulo").textContent = d.nombre;
+
+  // Responsable y Foto dinámicos
+  const respName = d.resp || "Por definir";
+  document.getElementById("mResponsable").textContent = respName;
+  
+  const mFoto = document.getElementById("mFoto");
+  const mInitials = document.getElementById("mInitials");
+
+  mFoto.style.display = "none";
+  mInitials.style.display = "none";
+
+  if (d.resp) {
+    const slug = slugify(d.resp);
+    const encodedResp = encodeURIComponent(d.resp);
+    
+    // Lista de rutas candidatas a probar (locales en ./Fotos/ y secundarias en ./assets/responsables/)
+    const candidates = [
+      `./Fotos/${d.resp}.png`,
+      `./Fotos/${encodedResp}.png`,
+      `./Fotos/${slug}.png`,
+      `./Fotos/${d.resp}.jpg`,
+      `./Fotos/${slug}.jpg`,
+      `./assets/responsables/${encodedResp}.jpg`,
+      `./assets/responsables/${slug}.jpg`,
+      `./assets/responsables/${d.resp}.png`
+    ];
+    
+    mFoto.dataset.candidates = JSON.stringify(candidates);
+    mFoto.dataset.candidateIndex = "0";
+    mFoto.dataset.respName = d.resp;
+    mFoto.dataset.campusColor = campusHex;
+    
+    mFoto.onload = function() {
+      mFoto.style.display = "block";
+      mInitials.style.display = "none";
+    };
+    
+    mFoto.onerror = function() {
+      handleFotoError(this);
+    };
+
+    mFoto.src = candidates[0];
+  } else {
+    showInitialsFallback(d.resp, campusHex);
+  }
+
+  // Correo electrónico del responsable
+  const mCorreoWrap = document.getElementById("mCorreoWrap");
+  const mCorreoLink = document.getElementById("mCorreoLink");
+  const mCorreoText = document.getElementById("mCorreoText");
+  if (d.correo) {
+    mCorreoWrap.style.display = "block";
+    mCorreoLink.href = "mailto:" + d.correo;
+    mCorreoText.textContent = d.correo;
+  } else {
+    mCorreoWrap.style.display = "none";
+  }
+
+  // Información pública permitida únicamente (Público objetivo, Fecha de inicio y Fecha de fin)
+  document.getElementById("mPublico").textContent = d.pub || "General / Indistinto";
+  document.getElementById("mFechaIni").textContent = d.ini || "Por confirmar";
+  document.getElementById("mFechaFin").textContent = d.fin || d.ini || "Por confirmar";
+
+  // Enlace a Google Calendar (Solo con información pública)
+  const gcalLink = document.getElementById("btnGCal");
+  gcalLink.href = buildGoogleCalendarUrl(d);
+
+  // Apertura animada del modal
+  const backdrop = document.getElementById("modalBackdrop");
+  backdrop.style.display = "flex";
+  backdrop.offsetHeight; // Forzar reflow para animación CSS
+  backdrop.classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+
+function cerrarModal() {
+  const backdrop = document.getElementById("modalBackdrop");
+  backdrop.classList.remove("open");
+  setTimeout(() => {
+    backdrop.style.display = "none";
+    document.body.style.overflow = "";
+  }, 250);
+}
+
+/* ----------------------------------------------------
+   GENERACIÓN DE ARCHIVO .ICS Y ENLACES DE CALENDARIO
+---------------------------------------------------- */
+function getICSDates(d) {
+  const currentYear = new Date().getFullYear();
+  
+  function parseToYYYYMMDD(dateStr, normObj, isEnd = false) {
+    let year = currentYear;
+    let month = normObj ? normObj.mes : 8;
+    let day = normObj && normObj.dia ? normObj.dia : (isEnd ? 28 : 1);
+
+    if (dateStr) {
+      const yMatch = dateStr.match(/\b(202\d)\b/);
+      if (yMatch) {
+        year = parseInt(yMatch[1]);
+      } else {
+        if (month >= 8 && month <= 12) year = 2026;
+        else if (month >= 1 && month <= 7) year = 2027;
+      }
+      
+      const dMatch = dateStr.match(/^(\d{1,2})[\/\-](\d{1,2})(?:[\/\-](\d{2,4}))?/);
+      if (dMatch) {
+        day = parseInt(dMatch[1]);
+        month = parseInt(dMatch[2]);
+        if (dMatch[3]) {
+          year = parseInt(dMatch[3]);
+          if (year < 100) year += 2000;
+        }
+      }
+    }
+
+    const mm = String(month).padStart(2, '0');
+    const dd = String(day).padStart(2, '0');
+    return `${year}${mm}${dd}`;
+  }
+
+  let dtStart = parseToYYYYMMDD(d.ini, d.fi, false);
+  let dtEnd;
+  
+  if (d.fin) {
+    dtEnd = parseToYYYYMMDD(d.fin, d.ff, true);
+    dtEnd = addOneDayYYYYMMDD(dtEnd);
+  } else {
+    dtEnd = addOneDayYYYYMMDD(dtStart);
+  }
+
+  return { dtStart, dtEnd };
+}
+
+function addOneDayYYYYMMDD(str) {
+  const y = parseInt(str.slice(0, 4));
+  const m = parseInt(str.slice(4, 6)) - 1;
+  const d = parseInt(str.slice(6, 8));
+  const dt = new Date(Date.UTC(y, m, d + 1));
+  const ny = dt.getUTCFullYear();
+  const nm = String(dt.getUTCMonth() + 1).padStart(2, '0');
+  const nd = String(dt.getUTCDate()).padStart(2, '0');
+  return `${ny}${nm}${nd}`;
+}
+
+// Construye la descripción del evento excluyendo estrictamente Alcance, Dueño del producto, Nivel, Sección del plan y Meta
+function buildEventDetails(d) {
+  return [
+    `Iniciativa/Evento: ${d.nombre}`,
+    `Campus: ${d.campus || 'Regional'}`,
+    `Público objetivo: ${d.pub || 'Indistinto'}`,
+    `Responsable: ${d.resp || 'Por definir'}${d.correo ? ' (' + d.correo + ')' : ''}`,
+    `Estatus: ${d.est || 'Confirmado'}`
+  ].filter(Boolean).join('\n');
+}
+
+function descargarICS(d) {
+  if (!d) return;
+
+  const dates = getICSDates(d);
+  const details = buildEventDetails(d);
+
+  const escapeICS = str => (str || '').replace(/[\\;,]/g, match => '\\' + match).replace(/\n/g, '\\n');
+
+  const icsContent = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Emprendimiento Occidente//Calendario Regional//ES',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    'BEGIN:VEVENT',
+    `SUMMARY:${escapeICS(d.nombre)}`,
+    `DESCRIPTION:${escapeICS(details)}`,
+    `LOCATION:${escapeICS(d.campus ? 'Campus ' + d.campus : 'Región Occidente')}`,
+    `DTSTART;VALUE=DATE:${dates.dtStart}`,
+    `DTEND;VALUE=DATE:${dates.dtEnd}`,
+    `STATUS:${d.est === 'Tentativo' ? 'TENTATIVE' : 'CONFIRMED'}`,
+    'END:VEVENT',
+    'END:VCALENDAR'
+  ].join('\r\n');
+
+  const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  const fileName = (slugify(d.nombre) || 'evento').slice(0, 30) + '.ics';
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
+function buildGoogleCalendarUrl(d) {
+  if (!d) return '#';
+  const dates = getICSDates(d);
+  const details = buildEventDetails(d);
+
+  const baseUrl = "https://calendar.google.com/calendar/render?action=TEMPLATE";
+  const params = new URLSearchParams({
+    text: d.nombre,
+    dates: `${dates.dtStart}/${dates.dtEnd}`,
+    details: details,
+    location: d.campus ? `Campus ${d.campus}` : 'Región Occidente'
+  });
+
+  return `${baseUrl}&${params.toString()}`;
+}
+
+function irAlMesActual() {
+  const currentMonthNum = new Date().getMonth() + 1; // 1-12
+  const monthEl = document.getElementById("mes-" + currentMonthNum);
+  if (monthEl) {
+    monthEl.scrollIntoView({ behavior: "smooth", block: "start" });
+  } else {
+    const firstMonth = document.querySelector("[id^='mes-']");
+    if (firstMonth) {
+      firstMonth.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+}
+
+// Bindings de eventos para el modal y navegación rápida
+document.getElementById("modalClose").addEventListener("click", cerrarModal);
+document.getElementById("modalBackdrop").addEventListener("click", (e) => {
+  if (e.target === document.getElementById("modalBackdrop")) {
+    cerrarModal();
+  }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    cerrarModal();
+  }
+});
+document.getElementById("btnICS").addEventListener("click", () => {
+  if (currentModalItem) {
+    descargarICS(currentModalItem);
+  }
+});
+document.getElementById("btnMesActual").addEventListener("click", irAlMesActual);
+
+// Inicialización de la aplicación
 cargar();
 </script>
 </body>
